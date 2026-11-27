@@ -50,7 +50,7 @@ Solo escucha en `127.0.0.1`.
 
 ## Qué hay en cada sección
 
-La barra de iconos de la izquierda lleva a las seis partes:
+La barra de iconos de la izquierda lleva a las siete partes:
 
 - **Inicio**: cuántas skills, ejecuciones realizadas (y las de esta semana) e informes tienes; lo que te
   toca contestar, tus skills favoritas y los últimos informes.
@@ -68,6 +68,12 @@ La barra de iconos de la izquierda lleva a las seis partes:
   elegir un sprint en el panel salen también sus bugs y tareas. El MCP de ClickUp no filtra por fecha de
   creación, así que se busca la primera tarea de cada inicio de sprint y los bugs se reparten por su número.
   Se lee al abrir QAdash y con «↻ Actualizar» (unos 50 s y ~0,15 $). Configuración en `stats` y `sprints` del perfil.
+- **Ajustes** (Configuración): edita el perfil de equipo sin tocar el YAML, por pestañas: Herramientas (qué
+  herramienta y qué MCP cubre cada función, con su estado según `claude mcp list` y «↻ Comprobar»), Reglas de
+  QA, Equipos (tabla editable), Entornos, Producto y personas, Sprints y estadísticas, y Avanzado (el YAML
+  entero). Al guardar, cambia solo las claves tocadas y conserva los comentarios del fichero; deja una copia
+  en `profile.yaml.bak` y QAdash vuelve a leer el perfil sin reiniciar. Las tablas (equipos, personas) se
+  guardan enteras, así que pierden los comentarios que tuvieran dentro.
 - **Skills**: la lista de skills por categoría (★ para marcar favoritas, que salen primero). Cada skill
   tiene su formulario y, al lado, cómo avanza, tus plantillas (guardar el formulario para lanzarlo
   otra vez con un clic), sus últimas ejecuciones y el prompt que se enviará. Si un campo admite

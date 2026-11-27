@@ -22,6 +22,8 @@ Ni el dashboard ni las skills llevan datos de ninguna empresa. Lo que es propio 
 - **Informes**: junta lo que generan las ejecuciones y lo que hay en tus carpetas de informes, con los
   resultados de `qa-auto` por feature, lo pendiente de revisar y la cobertura exploratoria.
 - **Pendiente de QA por equipo** (Tareas) y **Estadísticas por sprint**, leídos del gestor de tareas.
+- **Ajustes**: edita tu perfil de equipo desde el navegador (herramientas, reglas de QA, equipos,
+  entornos…) y comprueba si los MCP de tu Claude Code responden.
 - **Revisión con ojos nuevos**: un agente sin contexto (`qa-revisor`) revisa los Pass, la spec y los
   hallazgos antes de darlos por buenos.
 
@@ -90,8 +92,7 @@ Si alguna carpeta todavía no existe, puedes aceptarla igualmente: las skills la
 
 ## Configurar tu equipo
 
-Copia [`profiles/example/`](profiles/example/profile.yaml) a una carpeta tuya, cambia herramientas,
-etiquetas, estados, equipos y entornos, y apúntalo desde tu config personal y desde `CLAUDE.md`:
+Copia [`profiles/example/`](profiles/example/profile.yaml) a una carpeta tuya y apúntalo desde tu config personal y desde `CLAUDE.md`:
 
 ```yaml
 # dashboard/config/qadash.config.local.yaml
@@ -106,6 +107,9 @@ profile: ~/qa/perfil-mi-equipo
 Si el perfil lleva datos internos de tu empresa (IDs de listas, dominios, nombres de equipos),
 guárdalo fuera de este repo, por ejemplo en un repo privado de tu equipo. El formato completo está en
 [`profiles/README.md`](profiles/README.md).
+
+Después, cambia herramientas, etiquetas, estados, equipos y entornos desde **Ajustes** en QAdash, o
+editando el YAML.
 
 ## Uso
 
@@ -153,7 +157,6 @@ El dashboard y las skills ya leen del perfil todo lo que es de cada equipo. Falt
 1. **Adaptadores por herramienta**: hoy Tareas, Estadísticas, «Creado en…» y los pasos de las skills
    usan ClickUp y TestRail. El plan es describir cada herramienta (Jira, Linear, GitHub Issues, Xray,
    Qase…) en un adaptador y elegirlo en el perfil.
-2. **Pantalla de Configuración** para editar el perfil desde QAdash y comprobar que los MCP responden.
 
 ## Licencia
 

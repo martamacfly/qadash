@@ -167,6 +167,98 @@ function loadConfig() {
 }
 const config = loadConfig();
 
+// Vuelve a leer config personal y perfil sin reiniciar (tras guardar desde la pantalla de Configuración).
+function reloadConfig() {
+  const fresh = loadConfig();
+  for (const k of Object.keys(config)) delete config[k];
+  Object.assign(config, fresh);
+}
+
+// ─── Configuración: el perfil de equipo desde el navegador ─────────────────
+
+function profileForApi() {
+  const info = config.profileInfo;
+  if (!info) return { profile: null, configFile: config.configFile };
+  const raw = fs.readFileSync(info.file, 'utf8');
+  let data = null;
+  let error = null;
+  try { data = YAML.parse(raw) ?? {}; } catch (err) { error = err.message; }
+  return {
+    configFile: config.configFile,
+    profile: { name: info.name, file: info.file, raw, data, error, warnings: data ? checkProfile(data) : [] },
+  };
+}
+
+// Guarda el perfil: o el YAML entero (`raw`) o cambios sueltos (`set`: [{ path: [...], value } | { path, delete: true }]).
+// Los cambios sueltos se aplican sobre el documento YAML, así se conservan los comentarios del resto.
+function saveProfile(body) {
+  const info = config.profileInfo;
+  if (!info) throw httpError(400, 'Tu config personal no elige ningún perfil (`profile:`).');
+  let text;
+  if (typeof body?.raw === 'string') {
+    const doc = YAML.parseDocument(body.raw);
+    if (doc.errors.length) throw httpError(400, `El YAML no es válido: ${doc.errors[0].message}`);
+    text = body.raw;
+  } else if (Array.isArray(body?.set)) {
+    const doc = YAML.parseDocument(fs.readFileSync(info.file, 'utf8'));
+    if (doc.errors.length) throw httpError(400, `El perfil actual no es YAML válido: ${doc.errors[0].message}. Arréglalo en «Avanzado».`);
+    for (const op of body.set) {
+      if (!Array.isArray(op?.path) || !op.path.length || op.path.some((k) => typeof k !== 'string' && typeof k !== 'number')) {
+        throw httpError(400, 'Ruta de cambio no válida.');
+      }
+      if (op.delete) doc.deleteIn(op.path);
+      else doc.setIn(op.path, op.value);
+    }
+    text = String(doc);
+  } else {
+    throw httpError(400, 'Nada que guardar.');
+  }
+  const data = YAML.parse(text) ?? {};
+  if (!isPlainObject(data)) throw httpError(400, 'El perfil tiene que ser un objeto YAML.');
+  fs.copyFileSync(info.file, `${info.file}.bak`);
+  fs.writeFileSync(info.file, text);
+  reloadConfig();
+  return profileForApi();
+}
+
+// Estado de los MCP de tu Claude Code (`claude mcp list`, desde la carpeta donde arranca Claude).
+let mcpCache = null;
+let mcpJob = null;
+const mcpKey = (s) => String(s ?? '').toLowerCase().replace(/^claude\.ai\s+/, 'claude_ai_').replace(/[^a-z0-9]+/g, '_');
+function readMcpList(force = false) {
+  if (mcpCache && !force && Date.now() - mcpCache.at < 5 * 60_000) return Promise.resolve(mcpCache);
+  if (mcpJob) return mcpJob;
+  const exe = config.claude.executable || 'claude';
+  mcpJob = new Promise((resolve) => {
+    // En Windows `claude` es un .cmd: hay que pasar por cmd.exe.
+    const [file, args] = process.platform === 'win32'
+      ? ['cmd.exe', ['/d', '/s', '/c', `"${exe}" mcp list`]]
+      : [exe, ['mcp', 'list']];
+    execFile(file, args, {
+      cwd: config.claude.workdir, timeout: 90_000, encoding: 'utf8', windowsHide: true, windowsVerbatimArguments: true,
+    }, (err, stdout, stderr) => {
+      const out = `${stdout ?? ''}`;
+      const servers = [];
+      for (const line of out.split(/\r?\n/)) {
+        const m = line.match(/^(.+?):\s+(.+?)\s+-\s+(.+)$/);
+        if (!m) continue;
+        const statusText = m[3].trim();
+        const status = /✓|connected/i.test(statusText) && !/fail|✗/i.test(statusText) ? 'ok'
+          : /auth/i.test(statusText) ? 'auth' : 'error';
+        servers.push({ name: m[1].trim(), key: mcpKey(m[1]), target: m[2].trim(), status, statusText });
+      }
+      mcpCache = {
+        at: Date.now(), servers,
+        error: !servers.length && err ? (stderr || err.message || '').trim().slice(0, 300) : null,
+        // p. ej. «No MCP servers configured…»: lo que dijo claude cuando no hay ninguno.
+        note: !servers.length && !err ? out.trim().slice(0, 300) : null,
+      };
+      resolve(mcpCache);
+    });
+  }).finally(() => { mcpJob = null; });
+  return mcpJob;
+}
+
 // ─── Plantillas {{campo}} ───────────────────────────────────────────────────
 
 function lookup(ctx, key) {
@@ -1779,6 +1871,16 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/version') {
       const v = ['index.html', 'app.js', 'style.css'].map((f) => fs.statSync(path.join(ROOT, 'public', f)).mtimeMs).join('-');
       return sendJson(res, 200, { v });
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/profile') {
+      return sendJson(res, 200, profileForApi());
+    }
+    if (req.method === 'POST' && url.pathname === '/api/profile') {
+      return sendJson(res, 200, saveProfile(await readJson(req)));
+    }
+    if (req.method === 'GET' && url.pathname === '/api/mcp') {
+      return sendJson(res, 200, await readMcpList(url.searchParams.get('refresh') === '1'));
     }
 
     if (req.method === 'GET' && url.pathname === '/api/config') {

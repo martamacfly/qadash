@@ -38,6 +38,9 @@ este repo, por ejemplo en un repo privado de tu equipo, y apúntalo con una ruta
 3. Pon `profile: <ruta>` en tu config personal y `[perfil_qa] = <ruta>/profile.yaml` en `~/.claude/CLAUDE.md`
    (o vuelve a ejecutar `npm run setup`), y arranca QAdash.
 
+**Desde QAdash.** La sección **Ajustes** edita el perfil que estés usando: formularios para lo más
+habitual y «Avanzado» para el YAML entero. Guarda solo lo que cambias y conserva los comentarios.
+
 ## Formato
 
 Todas las secciones son opcionales. Lo que falte toma un valor por defecto o deja esa parte sin usar.
@@ -241,6 +244,5 @@ Variables extra para los formularios de las skills, que las usan como `{{config.
 
 - **Adaptadores**: que Tareas, Estadísticas y «Creado en…» funcionen con Jira, Linear o GitHub Issues,
   y con gestores de casos distintos de TestRail.
-- **Pantalla de Configuración** en QAdash para editar el perfil sin tocar YAML.
 - **Skills con otras herramientas**: las skills ya leen sus datos del perfil, pero sus pasos siguen
   usando las herramientas de ClickUp y TestRail.

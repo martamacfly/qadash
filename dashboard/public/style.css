@@ -778,3 +778,28 @@ details.about[open] > summary { margin-bottom: 10px; }
 .qp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--st); display: inline-block; }
 .qp-status-n { color: var(--muted); font-weight: 500; }
 .qp-status.st-colored { background: color-mix(in srgb, var(--st) 16%, var(--surface)); color: color-mix(in srgb, var(--st) 75%, var(--text)); }
+
+/* ── Configuración (perfil de equipo) ───────── */
+.cfg-file { font-size: 13px; margin: -4px 0 16px; }
+.cfg-file code { font-family: var(--mono); font-size: 12px; background: var(--surface-2); padding: 1px 6px; border-radius: 4px; word-break: break-all; }
+.cfg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 18px; max-width: 980px; }
+.cfg-hint { font-weight: 400; font-size: 12px; }
+.cfg-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; }
+.cfg-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.cfg-card .cfg-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.cfg-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.cfg-card-head h3 { margin: 0; font: 600 14px var(--sans); }
+.cfg-mcp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 13px; }
+.mcp-badge { font: 600 11px var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; color: var(--muted); }
+.mcp-badge.ok { color: var(--ok); border-color: var(--ok); }
+.mcp-badge.warn { color: var(--warn); border-color: var(--warn); }
+.mcp-badge.err { color: var(--err); border-color: var(--err); }
+.cfg-table-wrap { overflow-x: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.cfg-table { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+.cfg-table th { text-align: left; font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.cfg-table td { padding: 4px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.cfg-table td input { min-width: 120px; padding: 6px 8px; }
+.cfg-table.compact td { padding: 6px 8px; }
+.cfg-target { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cfg-raw { width: 100%; max-width: 980px; min-height: 480px; }
+.cfg-actions { position: sticky; bottom: 0; background: var(--bg); padding: 14px 0; border-top: 1px solid var(--border); margin-top: 8px; }

@@ -220,6 +220,7 @@ function sectionOf(hash = location.hash) {
   if (/^#\/informes/.test(hash)) return 'reports';
   if (/^#\/tareas/.test(hash)) return 'tasks';
   if (/^#\/estadisticas/.test(hash)) return 'stats';
+  if (/^#\/configuracion/.test(hash)) return 'config';
   return 'home';
 }
 
@@ -582,7 +583,7 @@ function reportCard(f) {
 }
 
 // ─── Barra de iconos + panel lateral ────────────────────────────────────────
-const panelState = { section: null, q: { skills: '', runs: '', reports: '', tasks: '', stats: '' }, runFilter: 'all', kindFilter: 'all' };
+const panelState = { section: null, q: { skills: '', runs: '', reports: '', tasks: '', stats: '', config: '' }, runFilter: 'all', kindFilter: 'all' };
 
 function renderSidebar() {
   const section = sectionOf();
@@ -607,8 +608,8 @@ function renderSidebar() {
   // El esqueleto (título + buscador) solo se rehace al cambiar de sección: así no se pierde lo escrito.
   if (panelState.section !== panelSection) {
     panelState.section = panelSection;
-    const titles = { skills: 'Skills', runs: 'Ejecuciones', reports: 'Informes', tasks: 'Tareas', stats: 'Estadísticas' };
-    const placeholders = { skills: 'Buscar skill…', runs: 'Buscar ejecución…', reports: 'Buscar informe…', tasks: 'Buscar tarea…', stats: 'Buscar bug o tarea…' };
+    const titles = { skills: 'Skills', runs: 'Ejecuciones', reports: 'Informes', tasks: 'Tareas', stats: 'Estadísticas', config: 'Configuración' };
+    const placeholders = { skills: 'Buscar skill…', runs: 'Buscar ejecución…', reports: 'Buscar informe…', tasks: 'Buscar tarea…', stats: 'Buscar bug o tarea…', config: 'Buscar ajuste…' };
     const search = h('input', {
       type: 'search', class: 'panel-search', placeholder: placeholders[panelSection], 'aria-label': placeholders[panelSection],
       value: panelState.q[panelSection],
@@ -732,6 +733,15 @@ function renderPanelBody() {
       link(null, 'Todos los equipos', teams.reduce((a, g) => a + g.ready, 0), p.total ?? 0),
       sorted.map((g, i) => [i === nFav && nFav ? h('li', { class: 'nav-sep', role: 'separator' }) : null, link(g.team, g.team, g.ready, g.tasks.length)])));
     return;
+  }
+
+  if (section === 'config') {
+    fill(filters);
+    const tab = cfgTab();
+    const items = CFG_TABS.filter((t) => !q || `${t.label} ${t.hint}`.toLowerCase().includes(q));
+    return fill(body, h('ul', { class: 'nav-list' }, items.map((t) => h('li', {},
+      h('a', { href: `#/configuracion/${t.key}`, class: tab === t.key ? 'active' : '', title: t.hint },
+        h('span', { class: 'run-title' }, t.label))))));
   }
 
   if (section === 'stats') {
@@ -972,6 +982,323 @@ function renderStatsPage() {
         h('button', { class: 'btn small', type: 'button', disabled: Boolean(st.running), onclick: (ev) => refreshQaStats(ev.currentTarget) }, st.running ? 'Leyendo ClickUp…' : '↻ Actualizar'))),
     st.error && (st.errorAt ?? 0) > (st.fetchedAt ?? 0) ? h('p', { class: 'notice' }, `La última lectura falló: ${st.error}`) : null,
     body));
+}
+
+// ─── Configuración · el perfil de equipo ────────────────────────────────────
+// Edita el perfil (el YAML que elige `profile:` en tu config personal). Los cambios se guardan clave a
+// clave sobre el YAML, así se conservan sus comentarios; «Avanzado» edita el fichero entero.
+
+const CFG_TABS = [
+  { key: 'herramientas', label: 'Herramientas', hint: 'Qué herramienta y qué MCP cubre cada función' },
+  { key: 'reglas', label: 'Reglas de QA', hint: 'Etiquetas, estados, tarea de QA y bugs' },
+  { key: 'equipos', label: 'Equipos', hint: 'Carpetas, listas y opción de TestRail de cada equipo' },
+  { key: 'entornos', label: 'Entornos', hint: 'Producción, staging, entornos por PR y credenciales' },
+  { key: 'producto', label: 'Producto y personas', hint: 'Repo, quién eres tú y tu equipo' },
+  { key: 'sprints', label: 'Sprints y estadísticas', hint: 'Carpeta de sprints, etiqueta de sprint y Estadísticas' },
+  { key: 'avanzado', label: 'Avanzado (YAML)', hint: 'El fichero entero: release, soporte, menú…' },
+];
+
+const CFG_TOOLS = [
+  { key: 'tracker', label: 'Gestor de tareas', adapters: ['clickup'], fields: [
+    { label: 'Workspace', path: ['workspaceId'] }, { label: 'Space', path: ['spaceId'], help: 'Donde están las carpetas de los equipos' },
+    { label: 'Proyecto de desarrollo', path: ['devProject'], help: 'Cómo se llaman las tareas de desarrollo' },
+    { label: 'URL de una tarea', path: ['taskUrl'], placeholder: 'https://app.clickup.com/t/<workspace>/{id}' }] },
+  { key: 'testcases', label: 'Gestor de casos', adapters: ['testrail'], fields: [
+    { label: 'URL', path: ['url'], placeholder: 'https://tu-empresa.testrail.io' },
+    { label: 'Proyecto por defecto (ID)', path: ['defaultProject', 'id'], type: 'number' },
+    { label: 'Proyecto por defecto (nombre)', path: ['defaultProject', 'name'] },
+    { label: 'Template BDD (ID)', path: ['bddTemplateId'], type: 'number' },
+    { label: 'Campo del escenario BDD', path: ['fields', 'scenario'], placeholder: 'custom_testrail_bdd_scenario' },
+    { label: 'Campo del equipo', path: ['fields', 'team'] },
+    { label: 'Campo de la URL de la tarea', path: ['fields', 'taskUrl'] }] },
+  { key: 'design', label: 'Diseño', adapters: ['figma'], fields: [] },
+  { key: 'chat', label: 'Chat', adapters: ['slack'], fields: [{ label: 'Dominio del workspace', path: ['workspaceDomain'], placeholder: 'tu-empresa.slack.com' }] },
+  { key: 'table', label: 'Tablas', adapters: ['airtable'], fields: [{ label: 'Variable del token', path: ['tokenEnv'], placeholder: 'AIRTABLE_PAT', help: 'Solo el nombre de la variable de entorno, nunca el token' }] },
+  { key: 'browser', label: 'Navegador', adapters: [], fields: [] },
+  { key: 'performance', label: 'Rendimiento', adapters: [], fields: [] },
+];
+
+const CFG_FORMS = {
+  reglas: [
+    { label: 'Lista para QA', fields: [
+      { label: 'Etiquetas', path: ['qa', 'readyForQa', 'tags'], type: 'list', help: 'Una tarea con alguna de estas etiquetas está lista para QA' },
+      { label: 'Estados', path: ['qa', 'readyForQa', 'statuses'], type: 'list', help: 'O si está en una de estas columnas' }] },
+    { label: 'Ya no está pendiente', fields: [
+      { label: 'Etiquetas', path: ['qa', 'finished', 'tags'], type: 'list' },
+      { label: 'Estados', path: ['qa', 'finished', 'statuses'], type: 'list' }] },
+    { label: 'IDs de tarea', fields: [
+      { label: 'Formato (regex)', path: ['qa', 'taskId'], placeholder: 'ACME-\\d+' },
+      { label: 'Ejemplo', path: ['qa', 'taskIdExample'], placeholder: 'ACME-123' }] },
+    { label: 'Tarea de QA de cada desarrollo', fields: [
+      { label: 'Lista (ID)', path: ['qa', 'qaTask', 'list', 'id'] }, { label: 'Lista (nombre)', path: ['qa', 'qaTask', 'list', 'name'] },
+      { label: 'Título', path: ['qa', 'qaTask', 'title'], help: '{equipo} y {resumen} se rellenan solos' },
+      { label: 'Etiquetas', path: ['qa', 'qaTask', 'tags'], type: 'list' }, { label: 'Estado', path: ['qa', 'qaTask', 'status'] }] },
+    { label: 'Bug de QA (probando un desarrollo)', fields: [
+      { label: 'Título', path: ['qa', 'bugs', 'qa', 'title'] }, { label: 'Etiquetas', path: ['qa', 'bugs', 'qa', 'tags'], type: 'list' },
+      { label: 'Etiqueta si se vio en un entorno por PR', path: ['qa', 'bugs', 'qa', 'previewTag'] }, { label: 'Estado', path: ['qa', 'bugs', 'qa', 'status'] }] },
+    { label: 'Bug de producción', fields: [
+      { label: 'Título', path: ['qa', 'bugs', 'production', 'title'] }, { label: 'Etiquetas', path: ['qa', 'bugs', 'production', 'tags'], type: 'list' },
+      { label: 'Estado', path: ['qa', 'bugs', 'production', 'status'] },
+      { label: 'Datos de prueba del bug', path: ['qa', 'bugTestData'], help: 'Lo que va en «Más información»' }] },
+  ],
+  entornos: [
+    { label: 'Producción y staging', fields: [
+      { label: 'Hosts de producción', path: ['environments', 'production'], type: 'list' },
+      { label: 'URL de producción', path: ['environments', 'productionUrl'], help: 'La que se usa cuando dices «en producción»' },
+      { label: 'Host de staging', path: ['environments', 'staging'] }] },
+    { label: 'Entornos por PR', fields: [
+      { label: 'Patrón del host', path: ['environments', 'preview'], placeholder: 'pr-*.preview.tu-app.com' },
+      { label: 'URL de ejemplo', path: ['environments', 'previewUrl'] },
+      { label: 'Índice de entornos (nombre)', path: ['environments', 'previewIndex', 'name'] },
+      { label: 'Índice de entornos (URL)', path: ['environments', 'previewIndex', 'url'] },
+      { label: 'Enlace para desplegar', path: ['environments', 'previewIndex', 'deployUrl'], help: 'Con <rama> y <n> (número de PR)' }] },
+    { label: 'Cuenta de prueba', fields: [
+      { label: 'Variable del email', path: ['environments', 'credentialsEnv', 'email'] },
+      { label: 'Variable de la contraseña', path: ['environments', 'credentialsEnv', 'password'], help: 'Nombres de variables de entorno, nunca los valores' }] },
+  ],
+  producto: [
+    { label: 'Producto', fields: [
+      { label: 'Nombre', path: ['product', 'name'] }, { label: 'Lo que crea un usuario', path: ['product', 'noun'], placeholder: 'proyecto' },
+      { label: 'Repo de GitHub', path: ['product', 'repo', 'github'], placeholder: 'empresa/repo' },
+      { label: 'Rama principal', path: ['product', 'repo', 'defaultBranch'], placeholder: 'main' },
+      { label: 'Dispositivo principal', path: ['product', 'primaryDevice'], type: 'select', options: ['', 'desktop', 'mobile'] }] },
+    { label: 'Tú', fields: [
+      { label: 'Nombre', path: ['people', 'me', 'name'], help: 'Firma los informes' }, { label: 'Usuario de GitHub', path: ['people', 'me', 'github'] },
+      { label: 'ID de Slack', path: ['people', 'me', 'slack'] }, { label: 'Tu equipo', path: ['people', 'me', 'team'], help: 'El name de uno de tus equipos' }] },
+  ],
+  sprints: [
+    { label: 'Sprints', fields: [
+      { label: 'Carpeta de sprints (ID)', path: ['sprints', 'folder'] }, { label: 'Nombre de la carpeta', path: ['sprints', 'folderName'] },
+      { label: 'Nombre de cada lista', path: ['sprints', 'name'], placeholder: 'Sprint {n}' },
+      { label: 'Días por sprint', path: ['sprints', 'lengthDays'], type: 'number' },
+      { label: 'Etiqueta de sprint', path: ['sprints', 'label', 'scheme'], type: 'select', options: ['', 'none', 'number', 'pokemon'] },
+      { label: 'Desfase (pokemon)', path: ['sprints', 'label', 'offset'], type: 'number', help: 'Nº Pokédex = nº de sprint + desfase' }] },
+    { label: 'Estadísticas', fields: [
+      { label: 'Sprints hacia atrás', path: ['stats', 'sprints'], type: 'number' },
+      { label: 'Etiquetas de bug', path: ['stats', 'bugTags'], type: 'list' },
+      { label: 'Lista de tareas de QA (ID)', path: ['stats', 'qaTasksList'] },
+      { label: 'Modelo de las lecturas', path: ['dashboard', 'readModel'], placeholder: 'haiku', help: 'Para Tareas y Estadísticas' }] },
+  ],
+};
+
+const cfgGet = (obj, p) => p.reduce((o, k) => (o == null ? undefined : o[k]), obj);
+const cfgShow = (v, type) => (v == null ? '' : type === 'list' ? (Array.isArray(v) ? v.join(', ') : String(v)) : String(v));
+const cfgParse = (raw, type) => {
+  if (type === 'list') return raw.split(',').map((s) => s.trim()).filter(Boolean);
+  if (type === 'number') return raw.trim() === '' ? undefined : Number(raw);
+  return raw;
+};
+const mcpKeyOf = (s) => String(s ?? '').toLowerCase().replace(/^claude\.ai\s+/, 'claude_ai_').replace(/[^a-z0-9]+/g, '_');
+
+async function loadProfileState(force = false) {
+  if (state.cfg && !force) return;
+  state.cfg = { ...(state.cfg ?? {}), loading: true };
+  try {
+    const r = await api('/api/profile');
+    state.cfg = { ...state.cfg, ...r, loading: false, draft: null };
+  } catch (err) {
+    state.cfg = { ...state.cfg, loading: false, loadError: err.message };
+  }
+  if (sectionOf() === 'config') { renderConfigPage(); renderPanelBody(); }
+}
+
+async function loadMcpState(force = false) {
+  if (state.mcp && !force && !state.mcp.error) return;
+  state.mcp = { ...(state.mcp ?? {}), running: true };
+  if (sectionOf() === 'config') renderConfigPage();
+  try {
+    state.mcp = { ...(await api(`/api/mcp${force ? '?refresh=1' : ''}`)), running: false };
+  } catch (err) {
+    state.mcp = { running: false, servers: [], error: err.message };
+  }
+  if (sectionOf() === 'config') renderConfigPage();
+}
+
+function mcpBadge(name) {
+  const m = state.mcp;
+  if (!name) return h('span', { class: 'mcp-badge none' }, 'sin MCP');
+  if (!m || m.running && !m.servers) return h('span', { class: 'mcp-badge wait' }, 'comprobando…');
+  const key = mcpKeyOf(name);
+  const s = (m.servers ?? []).find((x) => x.key === key || x.key.endsWith(`_${key}`) || key.endsWith(`_${x.key}`));
+  if (!s) return h('span', { class: 'mcp-badge err', title: 'No aparece en `claude mcp list`' }, 'no configurado');
+  const label = { ok: 'conectado', auth: 'falta iniciar sesión', error: 'no conecta' }[s.status];
+  return h('span', { class: `mcp-badge ${s.status === 'ok' ? 'ok' : s.status === 'auth' ? 'warn' : 'err'}`, title: s.statusText }, label);
+}
+
+// Un campo del formulario. data-path lleva la ruta en el perfil; el valor original se guarda para no
+// mandar lo que no ha cambiado.
+function cfgField(f, base = []) {
+  const p = [...base, ...f.path];
+  const value = cfgGet(state.cfg.profile.data, p);
+  const attrs = { 'data-path': JSON.stringify(p), 'data-type': f.type ?? 'text', 'data-orig': cfgShow(value, f.type) };
+  const id = `cfg-${p.join('-')}`;
+  let control;
+  if (f.type === 'select') {
+    control = h('select', { id, ...attrs }, f.options.map((o) => h('option', { value: o, selected: String(value ?? '') === o ? true : undefined }, o || '—')));
+  } else {
+    control = h('input', { id, type: 'text', value: cfgShow(value, f.type), placeholder: f.placeholder ?? '', list: f.datalist, ...attrs });
+  }
+  return h('div', { class: 'field cfg-field' },
+    h('label', { class: 'lbl', for: id }, f.label, f.type === 'list' ? h('span', { class: 'muted cfg-hint' }, ' · separadas por comas') : null),
+    control,
+    f.help ? h('div', { class: 'help' }, f.help) : null);
+}
+
+// Tablas editables (equipos, personas): se trabaja sobre una copia y, si cambia, se guarda la lista entera.
+function cfgTable(listPath, cols, emptyRow) {
+  const draft = state.cfg.draft ?? (state.cfg.draft = {});
+  const key = listPath.join('.');
+  if (!draft[key]) draft[key] = structuredClone(cfgGet(state.cfg.profile.data, listPath) ?? []);
+  const rows = draft[key];
+  const redraw = () => renderConfigPage();
+  return h('div', { class: 'cfg-table-wrap' },
+    h('table', { class: 'cfg-table' },
+      h('thead', {}, h('tr', {}, cols.map((c) => h('th', {}, c.label)), h('th', {}, ''))),
+      h('tbody', {}, rows.map((row, i) => h('tr', {},
+        cols.map((c) => h('td', {}, h('input', {
+          type: 'text', value: cfgShow(cfgGet(row, c.path), c.type), placeholder: c.placeholder ?? '', 'aria-label': `${c.label} (fila ${i + 1})`,
+          oninput: (ev) => {
+            const v = cfgParse(ev.target.value, c.type);
+            let o = row;
+            for (const k of c.path.slice(0, -1)) o = (o[k] ??= {});
+            if (v === undefined || (c.type !== 'list' && v === '')) delete o[c.path.at(-1)]; else o[c.path.at(-1)] = v;
+          },
+        }))),
+        h('td', {}, h('button', { class: 'btn small danger', type: 'button', title: 'Quitar fila', 'aria-label': `Quitar fila ${i + 1}`, onclick: () => { rows.splice(i, 1); redraw(); } }, '✕'))))),
+    ),
+    h('button', { class: 'btn small', type: 'button', onclick: () => { rows.push(structuredClone(emptyRow)); redraw(); } }, '+ Añadir fila'));
+}
+
+async function saveConfig(ev) {
+  const btn = ev?.currentTarget;
+  const set = [];
+  for (const el of $('#main').querySelectorAll('[data-path]')) {
+    if (el.value === el.dataset.orig) continue;
+    const p = JSON.parse(el.dataset.path);
+    const v = cfgParse(el.value, el.dataset.type);
+    if (v === undefined || (el.dataset.type === 'select' && v === '')) set.push({ path: p, delete: true });
+    else set.push({ path: p, value: v });
+  }
+  for (const [key, rows] of Object.entries(state.cfg.draft ?? {})) {
+    const p = key.split('.');
+    if (JSON.stringify(rows) !== JSON.stringify(cfgGet(state.cfg.profile.data, p) ?? [])) set.push({ path: p, value: rows });
+  }
+  if (!set.length) return toast('No hay cambios que guardar.', 'warn');
+  await cfgSubmit({ set }, btn);
+}
+
+async function cfgSubmit(body, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
+  try {
+    const r = await api('/api/profile', body);
+    state.cfg = { ...state.cfg, ...r, draft: null };
+    // El menú, la empresa y el formato de IDs salen del perfil: se vuelven a pedir.
+    const [cfg, skills] = await Promise.all([api('/api/config'), api('/api/skills')]);
+    Object.assign(state, { company: cfg.company, categories: cfg.categories, testrailUrl: cfg.testrailUrl, skills });
+    try { state.taskIdRe = cfg.taskId ? new RegExp(`\\b(${cfg.taskId})\\b`) : null; } catch { state.taskIdRe = null; }
+    toast(r.profile?.warnings?.length ? `Guardado, con ${r.profile.warnings.length} aviso(s): míralos arriba.` : 'Guardado en el perfil.', r.profile?.warnings?.length ? 'warn' : 'ok');
+  } catch (err) {
+    toast(`No se ha guardado: ${err.message}`);
+  }
+  renderConfigPage();
+  renderSidebar();
+}
+
+function cfgTab() {
+  const t = location.hash.match(/^#\/configuracion\/([\w-]+)/)?.[1];
+  return CFG_TABS.some((x) => x.key === t) ? t : 'herramientas';
+}
+
+function renderConfigPage() {
+  loadProfileState();
+  if (!state.mcp) loadMcpState();
+  const c = state.cfg ?? {};
+  const tab = CFG_TABS.find((t) => t.key === cfgTab());
+  const head = sectionHead('Configuración', tab.label, tab.hint);
+  if (c.loading && !c.profile) return $('#main').replaceChildren(h('div', { class: 'page cfg' }, head, h('p', { class: 'muted' }, 'Leyendo el perfil…')));
+  if (c.loadError) return $('#main').replaceChildren(h('div', { class: 'page cfg' }, head, h('p', { class: 'notice' }, `No se pudo leer el perfil: ${c.loadError}`)));
+  if (!c.profile) {
+    return $('#main').replaceChildren(h('div', { class: 'page cfg' }, head, h('div', { class: 'notice' },
+      h('strong', {}, 'No usas ningún perfil de equipo.'),
+      h('p', {}, 'Pon `profile: example` (o la ruta a tu perfil) en tu config personal y reinicia QAdash.'),
+      h('code', {}, c.configFile ?? ''))));
+  }
+  const p = c.profile;
+  const info = h('div', { class: 'cfg-file muted' },
+    'Perfil ', h('strong', {}, p.name), ' · ', h('code', {}, p.file));
+  const warnings = p.error ? h('p', { class: 'notice auth' }, `El perfil no es YAML válido: ${p.error}. Arréglalo en «Avanzado».`)
+    : p.warnings?.length ? h('div', { class: 'notice' }, h('strong', {}, 'Avisos del perfil'), h('ul', {}, p.warnings.map((w) => h('li', {}, w)))) : null;
+  const saveBtn = h('button', { class: 'btn primary', type: 'button', onclick: saveConfig }, 'Guardar');
+
+  let body;
+  if (p.error && tab.key !== 'avanzado') {
+    body = null;
+  } else if (tab.key === 'herramientas') {
+    const m = state.mcp ?? {};
+    const mcpBlock = h('section', { class: 'block' },
+      h('div', { class: 'section-label' }, 'MCP de tu Claude Code'),
+      h('div', { class: 'cfg-mcp-head' },
+        h('span', { class: 'muted' }, m.running ? 'Comprobando con `claude mcp list`… (puede tardar un poco)' : m.at ? `Comprobado ${agoText(m.at)} con «claude mcp list»` : ''),
+        h('button', { class: 'btn small', type: 'button', disabled: Boolean(m.running), onclick: () => loadMcpState(true) }, '↻ Comprobar')),
+      m.error ? h('p', { class: 'notice auth' }, `No se pudo ejecutar «claude mcp list»: ${m.error}`) : null,
+      !m.running && m.note ? h('p', { class: 'notice' }, m.note, h('br'), 'Añade los que uses con «claude mcp add» (o desde los conectores de claude.ai) y vuelve a comprobar.') : null,
+      (m.servers ?? []).length ? h('table', { class: 'cfg-table compact' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'MCP'), h('th', {}, 'Estado'), h('th', {}, 'Dónde'))),
+        h('tbody', {}, m.servers.map((s) => h('tr', {},
+          h('td', { class: 'mono' }, s.name),
+          h('td', {}, h('span', { class: `mcp-badge ${s.status === 'ok' ? 'ok' : s.status === 'auth' ? 'warn' : 'err'}` }, s.statusText)),
+          h('td', { class: 'muted mono cfg-target' }, s.target))))) : null);
+    const cards = CFG_TOOLS.map((t) => {
+      const base = ['tools', t.key];
+      const mcpName = cfgGet(p.data, [...base, 'mcp']);
+      return h('section', { class: 'cfg-card' },
+        h('div', { class: 'cfg-card-head' }, h('h3', {}, t.label), mcpBadge(mcpName)),
+        h('div', { class: 'cfg-grid' },
+          t.adapters.length ? cfgField({ label: 'Herramienta', path: ['adapter'], datalist: `cfg-adapters-${t.key}`, help: t.key === 'tracker' ? 'Tareas y Estadísticas de momento solo leen ClickUp' : null }, base) : null,
+          cfgField({ label: 'MCP', path: ['mcp'], help: 'El nombre en «claude mcp list»' }, base),
+          t.fields.map((f) => cfgField(f, base))),
+        t.adapters.length ? h('datalist', { id: `cfg-adapters-${t.key}` }, t.adapters.map((a) => h('option', { value: a }))) : null);
+    });
+    body = [mcpBlock, h('section', { class: 'block' }, h('div', { class: 'section-label' }, 'Funciones'), h('div', { class: 'cfg-cards' }, cards))];
+  } else if (tab.key === 'equipos') {
+    body = h('section', { class: 'block' },
+      h('p', { class: 'muted' }, 'Las carpetas dicen de qué equipo es una tarea; las zonas, de qué equipo es un bug sin tarea. Las listas son donde van sus bugs sueltos.'),
+      cfgTable(['teams'], [
+        { label: 'Equipo', path: ['name'] },
+        { label: 'Carpetas', path: ['folders'], type: 'list' },
+        { label: 'Zonas de la app', path: ['areas'], type: 'list' },
+        { label: 'Lista (ID)', path: ['tracker', 'list', 'id'] },
+        { label: 'Lista (nombre)', path: ['tracker', 'list', 'name'] },
+        { label: 'Etiquetas', path: ['tags'], type: 'list' },
+        { label: 'Opción TestRail', path: ['testcases', 'lt'], type: 'number' },
+      ], { name: '', folders: [] }));
+  } else if (tab.key === 'avanzado') {
+    const ta = h('textarea', { class: 'cfg-raw', rows: 32, spellcheck: 'false', 'aria-label': 'Perfil en YAML' });
+    ta.value = p.raw;
+    body = h('section', { class: 'block' },
+      h('p', { class: 'muted' }, 'El perfil entero. Aquí están también release, soporte, prioridades, personas del equipo, menú de skills e informes. Al guardar se comprueba que sea YAML válido y se deja una copia en profile.yaml.bak.'),
+      ta,
+      h('div', { class: 'form-actions' }, h('button', { class: 'btn primary', type: 'button', onclick: (ev) => cfgSubmit({ raw: ta.value }, ev.currentTarget) }, 'Guardar YAML')));
+  } else {
+    const sections = CFG_FORMS[tab.key].map((s) => h('section', { class: 'block' },
+      h('div', { class: 'section-label' }, s.label),
+      h('div', { class: 'cfg-grid' }, s.fields.map((f) => cfgField(f)))));
+    if (tab.key === 'producto') {
+      sections.push(h('section', { class: 'block' }, h('div', { class: 'section-label' }, 'Tu equipo (revisores y a quién avisar)'),
+        cfgTable(['people', 'team'], [
+          { label: 'Nombre', path: ['name'] }, { label: 'Alias', path: ['alias'] },
+          { label: 'GitHub', path: ['github'] }, { label: 'Slack', path: ['slack'] },
+        ], { name: '' })));
+    }
+    body = sections;
+  }
+
+  const showSave = !p.error && tab.key !== 'avanzado';
+  $('#main').replaceChildren(h('div', { class: 'page cfg' },
+    head, info, warnings,
+    body,
+    showSave ? h('div', { class: 'form-actions cfg-actions' }, saveBtn,
+      h('span', { class: 'muted' }, 'Se guarda en el fichero del perfil (con copia en .bak). Las skills lo leen en su siguiente ejecución.')) : null));
 }
 
 // ─── Tareas · Pendiente de QA (ClickUp) ─────────────────────────────────────
@@ -1287,6 +1614,7 @@ function renderPage() {
   if (section === 'reports') return renderReportsPage();
   if (section === 'tasks') return renderTasksPage();
   if (section === 'stats') return renderStatsPage();
+  if (section === 'config') return renderConfigPage();
   if (section === 'home') return renderHome();
 }
 
