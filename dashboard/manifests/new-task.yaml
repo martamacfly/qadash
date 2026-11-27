@@ -1,0 +1,53 @@
+# Manifiesto de dashboard para la skill new-task (tarea de producto/desarrollo en la lista de tu equipo).
+# La skill deduce la iniciativa padre, el destino (backlog si no se dice), los asignados y el feature
+# flag, hace una sola pregunta al principio solo si le falta algo y crea la tarea sin vista previa.
+
+skill: new-task
+title: Tarea de producto
+runTitle: "new-task · {{slack}}{{notes}}"
+
+requireOneOf: [notes, slack]
+
+inputs:
+  - id: notes
+    label: Notas
+    type: textarea
+    rows: 8
+    placeholder: "Contexto, qué hay hoy, qué hacer, criterio de hecho, iniciativa, feature flag…"
+    help: Claude rellena la plantilla con esto y no inventa nada técnico. Si falta una sección obligatoria, te la pregunta.
+
+  - id: slack
+    label: Hilo de Slack
+    type: text
+    placeholder: "https://….slack.com/archives/C…/p…"
+    help: Claude lee el mensaje y su hilo, y lo enlaza en Referencias.
+
+  - id: destino
+    label: Destino
+    type: radio
+    default: deducir
+    options:
+      - { value: deducir, label: "Deducir (backlog si no se dice)" }
+      - { value: sprint actual, label: Sprint actual }
+      - { value: siguiente sprint, label: Siguiente sprint }
+      - { value: backlog, label: Backlog }
+
+prompt: |
+  /new-task
+  Notas: {{notes}}
+  Hilo de Slack: {{slack}}
+  Destino: {{destino}}
+
+  Si algo no se puede deducir, pregúntalo todo junto en una sola llamada a AskUserQuestion.
+
+phases:
+  - title: Origen
+    match: ["mcp__claude_ai_Slack__slack_read_thread", "mcp__claude_ai_Slack__slack_read_channel"]
+  - title: Iniciativa padre
+    match: ["mcp__clickup__clickup_search", "mcp__clickup__clickup_get_task"]
+  - title: Sprint
+    match: ["mcp__clickup__clickup_get_workspace_hierarchy"]
+  - title: Crear tarea
+    match: ["mcp__clickup__clickup_create_task"]
+  - title: Añadir al sprint
+    match: ["mcp__clickup__clickup_add_task_to_list"]

@@ -1,0 +1,42 @@
+# Manifiesto de dashboard para la skill clickup-sprint-qa (etiqueta Pokémon del sprint).
+# La skill calcula el sprint y el Pokémon, etiqueta directamente si las comprobaciones cuadran y
+# actualiza el filtro de la vista; solo para ante una anomalía (ancla desfasada, saltos de etiqueta).
+
+skill: clickup-sprint-qa
+title: Cambiar etiqueta de sprint
+runTitle: "clickup-sprint-qa · {{sprint}}{{sprintLabel}}"
+
+inputs:
+  - id: sprint
+    label: Sprint
+    type: text
+    placeholder: "p. ej. Sprint 22"
+    help: Vacío = el sprint en curso. El Pokémon sale solo (nº Pokédex = sprint + 105).
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 3
+    placeholder: "p. ej. no toques TASK-123, no cambies el filtro de la vista, el año ha cambiado…"
+
+prompt: |
+  /clickup-sprint-qa
+  Sprint: {{sprint}}
+  Notas: {{notes}}
+
+  Si una comprobación no cuadra (ancla de la Pokédex, saltos de etiqueta, cambio de año), pregúntame con AskUserQuestion; si cuadra todo, aplica sin pedir OK.
+
+derived:
+  sprintLabel:
+    when: { sprint: "" }
+    value: sprint en curso
+
+phases:
+  - title: Sprint
+    match: ["clickup_get_workspace_hierarchy", "pokeapi"]
+  - title: Board
+    match: ["clickup_filter_tasks"]
+  - title: Etiquetas
+    match: ["clickup_create_space_tag", "clickup_add_tag_to_task", "clickup_remove_tag_from_task"]
+  - title: Filtro de la vista
+    match: ["mcp__claude-in-chrome", "/v/b/"]

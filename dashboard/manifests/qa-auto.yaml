@@ -1,0 +1,89 @@
+# Manifiesto de dashboard para la skill qa-auto.
+# Describe: qué datos pide el formulario, cómo se convierten en el prompt,
+# y qué fases mostrar en el indicador de progreso.
+
+skill: qa-auto
+title: Ejecutar tests BDD
+runTitle: "qa-auto · {{run}}{{folder}} · {{url}}"
+
+inputs:
+  - id: source
+    label: Qué ejecutar
+    type: radio
+    required: true
+    default: testrail
+    options:
+      - { value: testrail, label: Run de TestRail }
+      - { value: features, label: Carpeta de .feature }
+      - { value: gherkin, label: Gherkin pegado }
+
+  - id: run
+    label: Run de TestRail
+    type: text
+    required: true
+    placeholder: "17420 o {{config.testrailUrl}}/index.php?/runs/view/17420"
+    showIf: { source: testrail }
+
+  - id: folder
+    label: Carpeta de features
+    type: select
+    required: true
+    optionsFrom: { dir: "{{config.featuresDir}}", sort: mtime, count: ".feature" }
+    showIf: { source: features }
+
+  - id: gherkin
+    label: Escenarios Gherkin
+    type: textarea
+    rows: 10
+    required: true
+    placeholder: "Feature: …\n  Scenario: …\n    Given …"
+    showIf: { source: gherkin }
+
+  - id: url
+    label: URL del entorno
+    type: url
+    placeholder: https://mi-pr-123.preview.example.com
+    help: Opcional. Si la dejas vacía, Claude la coge del campo ED de la tarea QA o de la PR, y te dice de dónde; solo te la pide si no aparece.
+
+  - id: moviles
+    label: En móviles
+    type: checkboxes
+    help: Opcional. Repite la prueba con perfiles de dispositivo de featuretest/personas.json (móvil, idioma, letra, red…). Sin marcar, solo en escritorio.
+    optionsFrom: { json: "{{config.featuresDir}}/personas.json", list: personas, value: id, label: label }
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 3
+    placeholder: "p. ej. también en Firefox y Safari, en 10\", solo los @smoke, usa la cuenta Pro…"
+
+# Una línea con {{campo}} vacío se descarta entera.
+prompt: |
+  /qa-auto
+  Entorno: {{url}}
+  Run de TestRail: {{run}}
+  Carpeta de features: {{config.featuresDir}}/{{folder}}
+  Escenarios Gherkin: {{gherkin}}
+  En móviles, con estos perfiles de dispositivo: {{moviles}}
+  Notas: {{notes}}
+
+  Si no di entorno, búscalo como dice la FASE 1 de la skill.
+
+# Fases para el indicador de progreso. `match` son expresiones regulares que se
+# comprueban contra el texto de Claude y contra cada herramienta que usa (nombre + input).
+# El progreso solo avanza, nunca retrocede.
+phases:
+  - title: Input
+    match: ["FASE 0", "mcp__testrail__get(Run|Tests|Case)\\b"]
+  - title: Entorno
+    match: ["FASE 1"]
+  - title: Login
+    match: ["FASE 2", "qa-login", "storage-state"]
+  - title: Ejecución
+    match: ["FASE 3(?![.\\d])", "mcp__playwright", "personas\\.js"]
+  - title: Revisión de Pass
+    match: ["FASE 3\\.5", "check_run", "qa-revisor"]
+  - title: Resultados
+    match: ["FASE 4", "mcp__testrail__addResult"]
+  - title: Informe
+    match: ["FASE 5", "build_report", "^Artifact\\b"]

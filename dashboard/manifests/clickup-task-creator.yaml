@@ -1,0 +1,90 @@
+# Manifiesto de dashboard para la skill clickup-task-creator (tarea cualquiera en ClickUp).
+# La skill pregunta ubicación y plantilla, y luego los campos en tandas: aquí van todos en el
+# formulario. Los campos personalizados de la lista los sigue preguntando la skill.
+
+skill: clickup-task-creator
+title: Tarea en ClickUp
+runTitle: "clickup · {{board}} · {{name}}"
+
+inputs:
+  - id: folder
+    label: Carpeta
+    type: text
+    required: true
+    remember: true
+    placeholder: "p. ej. QA"
+
+  - id: board
+    label: Board (lista)
+    type: text
+    required: true
+    remember: true
+    placeholder: "p. ej. QA Backlog"
+
+  - id: template
+    label: Plantilla de ClickUp
+    type: text
+    required: true
+    remember: true
+    placeholder: "p. ej. Task, Bug, User Story"
+
+  - id: name
+    label: Nombre de la tarea
+    type: text
+    required: true
+
+  - id: description
+    label: Descripción
+    type: textarea
+    rows: 6
+
+  - id: assignees
+    label: Asignar a
+    type: text
+    placeholder: "yo, nombres o emails"
+
+  - id: priority
+    label: Prioridad
+    type: radio
+    default: ""
+    options:
+      - { value: "", label: Sin prioridad }
+      - { value: urgent, label: Urgent }
+      - { value: high, label: High }
+      - { value: normal, label: Normal }
+      - { value: low, label: Low }
+
+  - id: dates
+    label: Fechas
+    type: text
+    placeholder: "p. ej. empieza el lunes, vence a fin de mes"
+
+  - id: customFields
+    label: Campos personalizados
+    type: textarea
+    rows: 3
+    placeholder: "Campo: valor (uno por línea). Si lo dejas vacío, Claude te enseña los de la lista."
+
+prompt: |
+  /clickup-task-creator
+  Carpeta: {{folder}}
+  Board: {{board}}
+  Plantilla: {{template}}
+  Nombre de la tarea: {{name}}
+  Descripción: {{description}}
+  Asignar a: {{assignees}}
+  Prioridad: {{priority}}
+  Fechas: {{dates}}
+  Campos personalizados: {{customFields}}
+
+  Ubicación, plantilla y campos básicos ya están contestados: no los vuelvas a preguntar. Pregunta solo por los campos personalizados de la lista que no aparezcan aquí, y antes de crear la tarea enseña un resumen y pide confirmación con AskUserQuestion (opciones «Crear» y «Cambiar algo»).
+
+phases:
+  - title: Lista
+    match: ["mcp__clickup__clickup_get_list", "clickup_get_workspace_hierarchy"]
+  - title: Campos
+    match: ["mcp__clickup__clickup_get_custom_fields"]
+  - title: Confirmación
+    match: ["^AskUserQuestion\\b"]
+  - title: Crear tarea
+    match: ["mcp__clickup__clickup_create_task"]

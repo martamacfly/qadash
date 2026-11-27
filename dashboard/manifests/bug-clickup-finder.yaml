@@ -1,0 +1,33 @@
+# Manifiesto de dashboard para la skill bug-clickup-finder.
+# Solo busca: dice si un bug ya está en ClickUp (abierto, cerrado o parecido) y no crea nada.
+
+skill: bug-clickup-finder
+title: Buscar bug en ClickUp
+
+inputs:
+  - id: bug
+    label: Qué buscar
+    type: textarea
+    rows: 6
+    required: true
+    placeholder: "Síntoma, texto del error, casos de TestRail (C123456), run de qa-auto (R1042)…"
+    help: Uno o varios bugs. Con un run, Claude busca cada caso en Fail.
+
+  - id: task
+    label: Tarea de la feature o tarea padre
+    type: text
+    placeholder: "TASK-123 o URL de ClickUp"
+    help: Opcional. Si falta, Claude deduce la lista del equipo por el área de la app.
+
+prompt: |
+  /bug-clickup-finder
+  Qué buscar: {{bug}}
+  Tarea de la feature: {{task}}
+
+phases:
+  - title: Datos
+    match: ["^Skill\\b", "mcp__testrail__"]
+  - title: Búsquedas
+    match: ["mcp__clickup__clickup_search", "mcp__clickup__clickup_filter_tasks", "mcp__clickup__clickup_get_task"]
+  - title: Veredicto
+    match: ["Ya reportado", "Posible regresión", "Parecido", "Nuevo"]

@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TÍTULO DEL ARTEFACTO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,500;0,600;0,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<!--
+  qa-artefact / templates/base.html
+  Punto de partida fijo para artefactos de QA. Ver SKILL.md para qué arquetipo usar
+  y qué bloques conservar/quitar. TODO lo marcado con «ARQUETIPO: ...» es opcional — bórralo
+  si no aplica al documento que estás construyendo. El resto (tokens, tipografía, reset) es
+  el sistema fijo: no lo reescribas desde cero.
+-->
+<style>
+  /* =========================================================
+     TOKENS — patrón triple de dark-mode, siempre esta forma.
+     Cambia SOLO --accent / --accent-soft / --accent-ink (y su
+     versión dark) según el arquetipo. Ver SKILL.md § Color de acento.
+     ========================================================= */
+  :root{
+    --bg:#eef1f5;
+    --surface:#ffffff;
+    --surface-2:#e2e8ee;
+    --text:#1a2430;
+    --text-muted:#5b6b7a;
+    --text-faint:#7c8b99;
+    --border:#d7dee5;
+    --border-strong:#b9c4cd;
+
+    --accent:#2f6a63;
+    --accent-soft:#dbe8e2;
+    --accent-ink:#1f4a45;
+
+    /* severidad — reusa estos nombres tal cual, son los que ya
+       conocen los componentes de abajo (finding, sev-badge, stat) */
+    --sev-critical:#a9331f; --sev-critical-bg:#f6e3de;
+    --sev-high:#b5641a;     --sev-high-bg:#f6ead9;
+    --sev-medium:#93761c;   --sev-medium-bg:#f2ecd3;
+    --sev-low:#43713f;      --sev-low-bg:#e2ecdd;
+
+    /* estado — pass/fail/allow/deny/gap/pending */
+    --ok:#3d7a4f;      --ok-bg:#e2ede1;
+    --warn:#93761c;    --warn-bg:#f2ecd3;
+    --fail:#a13c30;    --fail-bg:#f3e1dc;
+    --gap:#93761c;     --gap-bg:#f2ecd3;
+    --pending:#5b6b7a; --pending-bg:#e2e8ee;
+
+    /* destacados — paleta categórica para dar color sin significar
+       severidad/estado. Se aplican con las clases .hl-* (ver abajo). */
+    --hl-blue:#2563c9;   --hl-blue-bg:#e0eafa;   --hl-blue-ink:#1a4a99;
+    --hl-violet:#7048c8; --hl-violet-bg:#ece4fa; --hl-violet-ink:#52309a;
+    --hl-pink:#c23a7a;   --hl-pink-bg:#f8e1ec;   --hl-pink-ink:#922a5a;
+    --hl-orange:#d0661a; --hl-orange-bg:#fbe8d8; --hl-orange-ink:#9a4810;
+    --hl-teal:#128a7e;   --hl-teal-bg:#d9f1ed;   --hl-teal-ink:#0c665d;
+    --hl-yellow:#b88a00; --hl-yellow-bg:#fbf1cc; --hl-yellow-ink:#7d5e00;
+    --mark-bg:#fde68a;
+
+    --shadow: 0 1px 2px rgba(15,23,32,0.06), 0 8px 24px -12px rgba(15,23,32,0.15);
+
+    --font-display:'IBM Plex Serif', Georgia, serif;
+    --font-body:'IBM Plex Sans', -apple-system, 'Segoe UI', sans-serif;
+    --font-mono:'IBM Plex Mono', 'SF Mono', Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#2a2733; --surface:#332f3e; --surface-2:#3c3748;
+      --text:#ece9f2; --text-muted:#bcb6ca; --text-faint:#9891a8;
+      --border:#4d475b; --border-strong:#625b72;
+      --accent:#74b3a8; --accent-soft:#253634; --accent-ink:#9fd0c5;
+      --sev-critical:#e8776a; --sev-critical-bg:#3a2320;
+      --sev-high:#e0a25b;     --sev-high-bg:#3a2f1e;
+      --sev-medium:#d3bd63;   --sev-medium-bg:#34301c;
+      --sev-low:#8fc088;      --sev-low-bg:#223226;
+      --ok:#8fc088;      --ok-bg:#1f2c22;
+      --warn:#d3bd63;    --warn-bg:#34301c;
+      --fail:#e8776a;    --fail-bg:#362321;
+      --gap:#d3bd63;     --gap-bg:#34301c;
+      --pending:#bcb6ca; --pending-bg:#3c3748;
+      --hl-blue:#7aa7f0;   --hl-blue-bg:#1c2a40;   --hl-blue-ink:#a9c6f6;
+      --hl-violet:#b49af0; --hl-violet-bg:#2a2340; --hl-violet-ink:#d0c0f7;
+      --hl-pink:#ef8fbb;   --hl-pink-bg:#3a2230;   --hl-pink-ink:#f5b6d3;
+      --hl-orange:#f0a066; --hl-orange-bg:#3a2a1c; --hl-orange-ink:#f6c49c;
+      --hl-teal:#6fd0c3;   --hl-teal-bg:#183330;   --hl-teal-ink:#a3e3da;
+      --hl-yellow:#e8c85a; --hl-yellow-bg:#352e17; --hl-yellow-ink:#f2dc95;
+      --mark-bg:#6b5a1a;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#2a2733; --surface:#332f3e; --surface-2:#3c3748;
+    --text:#ece9f2; --text-muted:#bcb6ca; --text-faint:#9891a8;
+    --border:#4d475b; --border-strong:#625b72;
+    --accent:#74b3a8; --accent-soft:#253634; --accent-ink:#9fd0c5;
+    --sev-critical:#e8776a; --sev-critical-bg:#3a2320;
+    --sev-high:#e0a25b;     --sev-high-bg:#3a2f1e;
+    --sev-medium:#d3bd63;   --sev-medium-bg:#34301c;
+    --sev-low:#8fc088;      --sev-low-bg:#223226;
+    --ok:#8fc088;      --ok-bg:#1f2c22;
+    --warn:#d3bd63;    --warn-bg:#34301c;
+    --fail:#e8776a;    --fail-bg:#362321;
+    --gap:#d3bd63;     --gap-bg:#34301c;
+    --pending:#bcb6ca; --pending-bg:#3c3748;
+    --hl-blue:#7aa7f0;   --hl-blue-bg:#1c2a40;   --hl-blue-ink:#a9c6f6;
+    --hl-violet:#b49af0; --hl-violet-bg:#2a2340; --hl-violet-ink:#d0c0f7;
+    --hl-pink:#ef8fbb;   --hl-pink-bg:#3a2230;   --hl-pink-ink:#f5b6d3;
+    --hl-orange:#f0a066; --hl-orange-bg:#3a2a1c; --hl-orange-ink:#f6c49c;
+    --hl-teal:#6fd0c3;   --hl-teal-bg:#183330;   --hl-teal-ink:#a3e3da;
+    --hl-yellow:#e8c85a; --hl-yellow-bg:#352e17; --hl-yellow-ink:#f2dc95;
+    --mark-bg:#6b5a1a;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+  }
+
+  /* =========================================================
+     DESTACADOS — clases .hl-* que fijan --c/--c-bg/--c-ink.
+     Los componentes que leen esas variables (stat-card, kicker,
+     callout, pill, tags, step-num, input-icon, h2.hl) se tiñen
+     del color elegido; sin clase caen al --accent.
+     ========================================================= */
+  .hl-blue{   --c:var(--hl-blue);   --c-bg:var(--hl-blue-bg);   --c-ink:var(--hl-blue-ink); }
+  .hl-violet{ --c:var(--hl-violet); --c-bg:var(--hl-violet-bg); --c-ink:var(--hl-violet-ink); }
+  .hl-pink{   --c:var(--hl-pink);   --c-bg:var(--hl-pink-bg);   --c-ink:var(--hl-pink-ink); }
+  .hl-orange{ --c:var(--hl-orange); --c-bg:var(--hl-orange-bg); --c-ink:var(--hl-orange-ink); }
+  .hl-teal{   --c:var(--hl-teal);   --c-bg:var(--hl-teal-bg);   --c-ink:var(--hl-teal-ink); }
+  .hl-yellow{ --c:var(--hl-yellow); --c-bg:var(--hl-yellow-bg); --c-ink:var(--hl-yellow-ink); }
+
+  mark{ background:var(--mark-bg); color:inherit; padding:.05em .25em; border-radius:3px; }
+  .hl-text{ color:var(--c-ink, var(--accent-ink)); font-weight:600; }
+  .chip{
+    display:inline-flex; align-items:center; gap:.35rem;
+    font-family:var(--font-mono); font-size:.74rem; font-weight:600;
+    padding:.18rem .55rem; border-radius:5px;
+    color:var(--c-ink, var(--accent-ink)); background:var(--c-bg, var(--accent-soft));
+  }
+  .chip::before{ content:""; width:.45rem; height:.45rem; border-radius:50%; background:var(--c, var(--accent)); }
+
+  /* franja de color en la parte superior de la página */
+  .color-band{
+    height:5px;
+    background:linear-gradient(90deg, var(--hl-blue), var(--hl-violet), var(--hl-pink), var(--hl-orange), var(--hl-yellow), var(--hl-teal));
+  }
+
+  /* =========================================================
+     RESET + TIPOGRAFÍA
+     ========================================================= */
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:var(--font-body); font-size:15.5px; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--accent-soft); color:var(--accent-ink); }
+  a{ color:var(--accent-ink); }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:3px; }
+  code, .mono{ font-family:var(--font-mono); }
+  h1,h2,h3{ font-family:var(--font-display); text-wrap:balance; letter-spacing:-0.01em; margin:0; }
+  img{ max-width:100%; display:block; }
+
+  .wrap{ max-width:900px; margin:0 auto; padding:2.75rem 1.5rem 5rem; }
+
+  /* =========================================================
+     CABECERA — eyebrow → h1 → subhead → meta → veredicto
+     ========================================================= */
+  .eyebrow{
+    font-family:var(--font-mono); font-size:.72rem; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--accent-ink); font-weight:600; display:flex; align-items:center; gap:.5rem; margin-bottom:.9rem;
+  }
+  .eyebrow::before{ content:""; width:1.6rem; height:3px; border-radius:2px; background:linear-gradient(90deg, var(--accent), var(--hl-violet), var(--hl-pink)); }
+  h1{ font-size:clamp(1.9rem, 4vw, 2.5rem); line-height:1.1; font-weight:700; margin-bottom:.6rem; }
+  .subhead{ color:var(--text-muted); font-size:1.02rem; max-width:64ch; margin:0 0 1.2rem; }
+  .meta-row{
+    display:flex; flex-wrap:wrap; gap:.5rem 1.6rem;
+    font-family:var(--font-mono); font-size:.78rem; color:var(--text-muted);
+  }
+  .meta-row b{ color:var(--text); font-weight:600; }
+
+  .verdict{
+    margin-top:1.5rem; padding:1.1rem 1.3rem;
+    background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--accent);
+    border-radius:8px; font-size:.98rem;
+  }
+  .verdict b{ color:var(--accent-ink); }
+
+  /* =========================================================
+     ARQUETIPO: informe/auditoría — scorecard de severidad
+     ========================================================= */
+  .scorecard{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--border); border:1px solid var(--border); border-radius:10px; overflow:hidden;
+    margin-top:1.6rem;
+  }
+  .stat{ background:var(--surface); padding:1rem 1.1rem; }
+  .stat .n{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:1.8rem; font-weight:600; }
+  .stat .label{ font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); font-weight:600; }
+  .stat.critical .n{ color:var(--sev-critical); }
+  .stat.high .n{ color:var(--sev-high); }
+  .stat.medium .n{ color:var(--sev-medium); }
+  .stat.low .n{ color:var(--sev-low); }
+
+  /* =========================================================
+     SECCIONES
+     ========================================================= */
+  section{ padding:2.4rem 0; border-top:1px solid var(--border); }
+  section:first-of-type{ border-top:none; }
+  .kicker{
+    font-family:var(--font-mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--c-ink, var(--text-faint)); font-weight:600; margin-bottom:.3rem;
+    display:flex; align-items:center; gap:.45rem;
+  }
+  .kicker::before{ content:""; width:.55rem; height:.55rem; border-radius:2px; background:var(--c, var(--accent)); }
+  h2.hl{ display:inline; background:linear-gradient(transparent 62%, var(--c-bg, var(--accent-soft)) 62%); padding:0 .15em; }
+  h2{ font-size:1.4rem; font-weight:700; margin-bottom:.4rem; }
+  .section-intro{ color:var(--text-muted); max-width:66ch; margin:.4rem 0 1.4rem; }
+
+  /* =========================================================
+     BADGES / PILLS
+     ========================================================= */
+  .badge-row{ display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; }
+  .sev-badge{
+    font-family:var(--font-mono); font-size:.72rem; font-weight:600; letter-spacing:.03em;
+    padding:.2rem .55rem; border-radius:5px;
+  }
+  .sev-badge.critical{ color:var(--sev-critical); background:var(--sev-critical-bg); }
+  .sev-badge.high{ color:var(--sev-high); background:var(--sev-high-bg); }
+  .sev-badge.medium{ color:var(--sev-medium); background:var(--sev-medium-bg); }
+  .sev-badge.low{ color:var(--sev-low); background:var(--sev-low-bg); }
+
+  .pill{
+    display:inline-flex; align-items:center; gap:.35rem;
+    font-size:.76rem; font-weight:700; padding:.2rem .6rem; border-radius:100px; white-space:nowrap;
+  }
+  .pill.ok{ color:var(--ok); background:var(--ok-bg); }
+  .pill.warn{ color:var(--warn); background:var(--warn-bg); }
+  .pill.fail{ color:var(--fail); background:var(--fail-bg); }
+  .pill.gap{ color:var(--gap); background:var(--gap-bg); }
+  .pill.pending{ color:var(--pending); background:var(--pending-bg); }
+  .pill[class*="hl-"]{ color:var(--c-ink); background:var(--c-bg); }
+
+  /* =========================================================
+     FINDING CARD — hallazgo individual con barra lateral
+     ========================================================= */
+  .finding{
+    position:relative; background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:1.3rem 1.4rem 1.4rem 1.5rem; margin-bottom:1.1rem; box-shadow:var(--shadow);
+  }
+  .finding::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:10px 0 0 10px; }
+  .finding.critical::before{ background:var(--sev-critical); }
+  .finding.high::before{ background:var(--sev-high); }
+  .finding.medium::before{ background:var(--sev-medium); }
+  .finding.low::before{ background:var(--sev-low); }
+  .finding-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:.7rem; }
+  .finding h3{ font-family:var(--font-body); font-size:1.05rem; font-weight:700; }
+  .finding p{ margin:.3rem 0 0; color:var(--text-muted); font-size:.94rem; }
+  .finding code{ font-size:.87em; background:var(--surface-2); padding:.05em .35em; border-radius:4px; }
+
+  .fix-box{ background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:.9rem 1.05rem; margin-top:.6rem; }
+  .fix-box .fix-label{
+    font-family:var(--font-mono); font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+    color:var(--accent-ink); margin-bottom:.35rem; display:block;
+  }
+
+  /* =========================================================
+     ARQUETIPO: ficha de skill — cómo funciona / cómo se invoca
+     (extraído de 15 fichas de skill en Documents/qa-skills-info:
+     mismos componentes se repiten en 8-11 de los 15 documentos,
+     aquí reescritos con los tokens del sistema en vez de una
+     paleta oscura aparte — solo el code-block mantiene fondo
+     oscuro fijo, es convención tipográfica, no tema de página)
+     ========================================================= */
+  .skill-badge{
+    display:inline-flex; align-items:center; gap:.4rem;
+    font-family:var(--font-mono); font-size:.78rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+    padding:.25rem .7rem; border-radius:999px;
+    color:var(--accent-ink); background:var(--accent-soft); border:1px solid var(--border-strong);
+    margin-bottom:.9rem;
+  }
+
+  .invoke-box{
+    display:inline-flex; align-items:center; gap:.6rem; margin-top:1rem;
+    font-family:var(--font-mono); font-size:.95rem; font-weight:600; color:var(--accent-ink);
+    background:var(--accent-soft); border:1px solid var(--border-strong); border-radius:8px; padding:.5rem 1rem;
+  }
+  .invoke-box .label{ font-weight:400; font-size:.76rem; color:var(--text-muted); }
+
+  .flow{ display:flex; flex-direction:column; margin:1.6rem 0; }
+  .flow-step{ display:flex; align-items:flex-start; gap:1rem; position:relative; }
+  .flow-step:not(:last-child)::after{
+    content:""; position:absolute; left:19px; top:42px; bottom:-6px; width:2px;
+    background:linear-gradient(to bottom, var(--c, var(--accent)), var(--border));
+  }
+  .step-num{
+    flex:none; width:38px; height:38px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--c-bg, var(--accent-soft)); border:2px solid var(--c, var(--accent)); color:var(--c-ink, var(--accent-ink));
+    font-family:var(--font-mono); font-weight:700; font-size:.8rem;
+  }
+  /* sin clase .hl-* propia, los pasos rotan de color */
+  .flow-step:nth-child(6n+1){ --c:var(--hl-blue);   --c-bg:var(--hl-blue-bg);   --c-ink:var(--hl-blue-ink); }
+  .flow-step:nth-child(6n+2){ --c:var(--hl-violet); --c-bg:var(--hl-violet-bg); --c-ink:var(--hl-violet-ink); }
+  .flow-step:nth-child(6n+3){ --c:var(--hl-pink);   --c-bg:var(--hl-pink-bg);   --c-ink:var(--hl-pink-ink); }
+  .flow-step:nth-child(6n+4){ --c:var(--hl-orange); --c-bg:var(--hl-orange-bg); --c-ink:var(--hl-orange-ink); }
+  .flow-step:nth-child(6n+5){ --c:var(--hl-teal);   --c-bg:var(--hl-teal-bg);   --c-ink:var(--hl-teal-ink); }
+  .flow-step:nth-child(6n+6){ --c:var(--hl-yellow); --c-bg:var(--hl-yellow-bg); --c-ink:var(--hl-yellow-ink); }
+  .step-body{
+    flex:1; background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:.8rem 1rem; margin-bottom:.8rem;
+  }
+  .step-body strong{ display:block; color:var(--text); margin-bottom:.15rem; }
+  .step-body span{ color:var(--text-muted); font-size:.9rem; }
+
+  .code-block{
+    background:#1c2128; border:1px solid var(--border-strong); border-radius:8px;
+    padding:1rem 1.2rem; margin:1.2rem 0; overflow-x:auto;
+  }
+  .code-block pre{ font-family:var(--font-mono); font-size:.82rem; line-height:1.7; color:#d3d9e0; white-space:pre; }
+  .code-block .kw{ color:#c9a6f7; }
+  .code-block .str{ color:#9fd88c; }
+  .code-block .cmt{ color:#7a8290; }
+  .code-block .key{ color:#7bb8f0; }
+
+  .callout{
+    border-left:3px solid var(--accent); background:var(--accent-soft); border-radius:0 8px 8px 0;
+    padding:.8rem 1.1rem; margin:1rem 0; font-size:.9rem; color:var(--text-muted);
+  }
+  .callout strong{ color:var(--text); }
+  .callout.warn{ border-color:var(--warn); background:var(--warn-bg); }
+  .callout.success{ border-color:var(--ok); background:var(--ok-bg); }
+  .callout.danger{ border-color:var(--fail); background:var(--fail-bg); }
+  .callout[class*="hl-"]{ border-color:var(--c); background:var(--c-bg); }
+  .callout[class*="hl-"] strong{ color:var(--c-ink); }
+
+  .input-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:.75rem; margin:1.4rem 0; }
+  .input-card{ display:flex; gap:.7rem; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:.8rem 1rem; }
+  .input-icon{
+    font-size:1.1rem; flex:none; width:2.1rem; height:2.1rem; border-radius:8px;
+    display:flex; align-items:center; justify-content:center; background:var(--c-bg, var(--accent-soft));
+  }
+  .input-card{ border-top:3px solid var(--c, var(--accent)); }
+  .input-card:nth-child(6n+1){ --c:var(--hl-blue);   --c-bg:var(--hl-blue-bg); }
+  .input-card:nth-child(6n+2){ --c:var(--hl-violet); --c-bg:var(--hl-violet-bg); }
+  .input-card:nth-child(6n+3){ --c:var(--hl-pink);   --c-bg:var(--hl-pink-bg); }
+  .input-card:nth-child(6n+4){ --c:var(--hl-orange); --c-bg:var(--hl-orange-bg); }
+  .input-card:nth-child(6n+5){ --c:var(--hl-teal);   --c-bg:var(--hl-teal-bg); }
+  .input-card:nth-child(6n+6){ --c:var(--hl-yellow); --c-bg:var(--hl-yellow-bg); }
+  .input-card strong{ display:block; color:var(--text); font-size:.9rem; }
+  .input-card small{ color:var(--text-muted); font-size:.8rem; }
+
+  .criteria-list{ list-style:none; margin:1rem 0; padding:0; }
+  .criteria-list li{ display:flex; gap:.6rem; padding:.4rem 0; font-size:.9rem; color:var(--text-muted); border-bottom:1px solid var(--border); }
+  .criteria-list li:last-child{ border-bottom:none; }
+  .criteria-list li.yes::before{ content:"✓"; color:var(--ok); font-weight:700; }
+  .criteria-list li.no::before{ content:"✕"; color:var(--fail); font-weight:700; }
+
+  .tags{ display:flex; flex-wrap:wrap; gap:.4rem; margin:1rem 0; }
+  .tags span{
+    font-family:var(--font-mono); font-size:.74rem; padding:.2rem .55rem; border-radius:5px; border:1px solid;
+  }
+  .tags .t-type{ color:var(--accent-ink); background:var(--accent-soft); border-color:var(--border-strong); }
+  .tags .t-warn{ color:var(--warn); background:var(--warn-bg); border-color:transparent; }
+  .tags .t-optional{ color:var(--text-muted); background:var(--surface-2); border-color:var(--border); }
+  .tags span[class*="hl-"]{ color:var(--c-ink); background:var(--c-bg); border-color:transparent; }
+
+  /* =========================================================
+     TABLAS
+     ========================================================= */
+  .tbl-wrap{ overflow-x:auto; border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow); }
+  table{ border-collapse:collapse; width:100%; font-size:.88rem; background:var(--surface); }
+  th, td{ padding:.65rem .9rem; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  thead th{
+    background:var(--surface-2); font-size:.7rem; text-transform:uppercase; letter-spacing:.05em;
+    color:var(--text-muted); font-weight:700; position:sticky; top:0;
+    box-shadow:inset 0 -2px 0 var(--c, var(--accent));
+  }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr:hover{ background:var(--surface-2); }
+  td.mono, th.mono{ font-family:var(--font-mono); font-size:.82em; }
+
+  /* =========================================================
+     ARQUETIPO: checklist / smoke-sheet — con localStorage + progreso
+     ========================================================= */
+  .progress-card{
+    position:sticky; top:.75rem; z-index:5;
+    background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow);
+    padding:.9rem 1.15rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin:1.5rem 0 2rem;
+  }
+  .progress-track{ flex:1; min-width:120px; height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden; }
+  .progress-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--accent), var(--hl-teal), var(--hl-blue)); border-radius:99px; transition:width .2s ease; }
+  .progress-count{ font-family:var(--font-mono); font-size:.85rem; color:var(--text-muted); white-space:nowrap; }
+
+  details.app-card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); margin-bottom:.85rem; overflow:hidden; }
+  summary.app-head{ display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; padding:.85rem 1.1rem; background:var(--surface-2); cursor:pointer; list-style:none; border-left:4px solid var(--c, var(--accent)); }
+  summary.app-head::-webkit-details-marker{ display:none; }
+  details[open] summary.app-head{ border-bottom:1px solid var(--border); }
+
+  ul.checklist{ list-style:none; margin:0; padding:.3rem 0; }
+  ul.checklist li{ display:flex; align-items:flex-start; gap:.7rem; padding:.55rem 1.1rem; }
+  ul.checklist li + li{ border-top:1px solid var(--border); }
+  .cb{
+    appearance:none; -webkit-appearance:none; width:19px; height:19px; flex:none; margin-top:.1rem;
+    border:1.5px solid var(--border-strong); border-radius:5px; background:var(--surface); cursor:pointer;
+  }
+  .cb:checked{ background:var(--accent); border-color:var(--accent); }
+  li.done label{ color:var(--text-muted); text-decoration:line-through; text-decoration-color:var(--border-strong); }
+
+  /* =========================================================
+     STAT CARDS (resumen tipo matriz de test ejecutable)
+     ========================================================= */
+  .stats{ display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:12px; margin:1.6rem 0; }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--c, var(--accent));
+    border-radius:10px; padding:14px 16px; box-shadow:var(--shadow);
+  }
+  .stat-card .n{ font-family:var(--font-mono); font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--c-ink, var(--text)); }
+  .stat-card .lbl{ font-size:11.5px; color:var(--text-muted); margin-top:4px; }
+
+  /* =========================================================
+     ARQUETIPO: docs/wiki — sidebar con TOC (borra si no aplica)
+     ========================================================= */
+  .layout-sidebar{ display:flex; align-items:flex-start; max-width:1200px; margin:0 auto; }
+  .sidebar{
+    width:270px; flex:0 0 270px; position:sticky; top:0; align-self:flex-start;
+    height:100vh; overflow-y:auto; padding:2rem 1.2rem 2rem 1.4rem; border-right:1px solid var(--border);
+  }
+  .sidebar .toc{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
+  .sidebar .toc a{ display:block; text-decoration:none; font-size:.85rem; color:var(--text-muted); padding:6px 8px; border-radius:6px; }
+  .sidebar .toc a:hover{ background:var(--surface-2); color:var(--text); }
+  @media (max-width:900px){ .layout-sidebar{ display:block; } .sidebar{ position:static; height:auto; border-right:none; border-bottom:1px solid var(--border); } }
+
+  /* =========================================================
+     FOOTER
+     ========================================================= */
+  footer{
+    max-width:900px; margin:0 auto; padding:2.2rem 1.5rem 2.5rem; color:var(--text-faint); font-size:.8rem;
+    display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; font-family:var(--font-mono);
+    border-top:1px solid var(--border); margin-top:1rem;
+  }
+
+  /* =========================================================
+     RESPONSIVE
+     ========================================================= */
+  @media (max-width:640px){
+    .scorecard{ grid-template-columns:repeat(2,1fr); }
+    .finding{ padding:1.1rem 1rem 1.2rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="color-band" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Nombre del proyecto/repo · tipo de documento</p>
+    <h1>Título del artefacto</h1>
+    <p class="subhead">Una o dos frases que dicen qué se auditó/analizó/verificó y con qué método. Lo clave va <mark>resaltado</mark>.</p>
+    <div class="meta-row">
+      <span>Fecha <b>YYYY-MM-DD</b></span>
+      <span>Entorno <a href="#">url-del-entorno</a></span>
+      <span>Autor <b>NOMBRE_AUTOR</b></span>
+    </div>
+
+    <!-- ARQUETIPO: informe/auditoría — quitar si no hay un veredicto que resumir -->
+    <div class="verdict"><b>Veredicto —</b> una frase que dice si el resultado es bueno, qué lo bloquea, o qué patrón se repite.</div>
+
+    <!-- ARQUETIPO: informe/auditoría — quitar si no hay conteo de severidad -->
+    <div class="scorecard">
+      <div class="stat critical"><div class="n">0</div><div class="label">Crítica</div></div>
+      <div class="stat high"><div class="n">1</div><div class="label">Alta</div></div>
+      <div class="stat medium"><div class="n">2</div><div class="label">Media</div></div>
+      <div class="stat low"><div class="n">1</div><div class="label">Baja</div></div>
+    </div>
+  </header>
+
+  <!-- ARQUETIPO: ficha de skill — cómo funciona / cómo se invoca. Quitar todo este
+       bloque si el documento no describe una skill/proceso propio. -->
+  <section id="como-funciona">
+    <p class="kicker">Referencia</p>
+    <h2>Cómo funciona</h2>
+    <span class="skill-badge">Claude Code Skill</span>
+    <div class="invoke-box"><span class="label">invoca con →</span>/nombre-skill</div>
+
+    <div class="flow">
+      <div class="flow-step">
+        <div class="step-num">1</div>
+        <div class="step-body"><strong>Paso 1</strong><span>Qué hace este paso.</span></div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">2</div>
+        <div class="step-body"><strong>Paso 2</strong><span>Qué hace este paso.</span></div>
+      </div>
+    </div>
+
+    <div class="code-block"><pre><span class="kw">Feature:</span> <span class="str">Nombre del escenario</span>
+  <span class="cmt"># comentario o nota</span>
+  <span class="kw">Scenario:</span> <span class="str">Nombre</span>
+    <span class="kw">Given</span> precondición</pre></div>
+
+    <div class="callout"><strong>Nota —</strong> aclaración neutra sobre el comportamiento.</div>
+    <div class="callout warn"><strong>Atención —</strong> algo a tener en cuenta antes de usarlo.</div>
+    <div class="callout danger"><strong>No hacer —</strong> algo que rompe el resultado si se hace así.</div>
+    <div class="callout hl-violet"><strong>Tip —</strong> callout de color libre con cualquier clase .hl-*.</div>
+
+    <div class="input-grid">
+      <div class="input-card"><div class="input-icon">📄</div><div><strong>Tipo de input</strong><small>Descripción breve.</small></div></div>
+      <div class="input-card"><div class="input-icon">🔗</div><div><strong>Otro tipo de input</strong><small>Descripción breve.</small></div></div>
+    </div>
+
+    <ul class="criteria-list">
+      <li class="yes">Cuándo usar esta skill — caso concreto.</li>
+      <li class="no">Cuándo NO usarla — usar en su lugar la skill X.</li>
+    </ul>
+
+    <div class="tags">
+      <span class="t-type">tipo</span>
+      <span class="t-warn">atención</span>
+      <span class="t-optional">opcional</span>
+      <span class="hl-blue">trigger</span>
+      <span class="hl-pink">keyword</span>
+    </div>
+  </section>
+
+  <!-- ARQUETIPO: matriz de test ejecutable — quitar si no hay resumen numérico -->
+  <div class="stats">
+    <div class="stat-card hl-blue"><div class="n">0</div><div class="lbl">Casos totales</div></div>
+    <div class="stat-card hl-teal"><div class="n">0</div><div class="lbl">Permitido</div></div>
+    <div class="stat-card hl-pink"><div class="n">0</div><div class="lbl">Denegado</div></div>
+    <div class="stat-card hl-orange"><div class="n">0</div><div class="lbl">A validar</div></div>
+  </div>
+
+  <!-- Cada sección puede llevar su propio color con .hl-* (kicker, subrayado del h2, tabla) -->
+  <section id="seccion-1" class="hl-violet">
+    <p class="kicker">Fase / número de sección</p>
+    <h2 class="hl">Título de sección</h2>
+    <p class="section-intro">Introducción breve de la sección. Etiquetas de categoría: <span class="chip hl-blue">editor</span> <span class="chip hl-orange">view</span> <span class="chip hl-teal">panel</span></p>
+
+    <!-- ARQUETIPO: informe/auditoría — un finding por hallazgo -->
+    <div class="finding high">
+      <div class="finding-head">
+        <div class="badge-row">
+          <span class="sev-badge high">high</span>
+        </div>
+        <h3>Título del hallazgo</h3>
+      </div>
+      <p>Descripción concreta del problema, con referencia <code class="mono">archivo.ts:12</code> si viene de código.</p>
+      <div class="fix-box">
+        <span class="fix-label">Cómo arreglarlo</span>
+        <p>Recomendación técnica accionable.</p>
+      </div>
+    </div>
+
+    <!-- Tabla genérica -->
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Columna</th><th>Columna</th><th>Resultado</th></tr></thead>
+        <tbody>
+          <tr><td>Valor</td><td class="mono">valor-mono</td><td><span class="pill ok">Permitido</span></td></tr>
+          <tr><td>Valor</td><td class="mono">valor-mono</td><td><span class="pill fail">Denegado</span></td></tr>
+          <tr><td>Valor</td><td class="mono">valor-mono</td><td><span class="pill gap">A validar</span></td></tr>
+          <tr><td>Valor</td><td class="mono">valor-mono</td><td><span class="pill hl-blue">Categoría</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ARQUETIPO: checklist/smoke-sheet — quitar si el documento no es ejecutable -->
+  <section id="checklist" class="hl-teal">
+    <p class="kicker">Checklist</p>
+    <h2>Verificación</h2>
+
+    <div class="progress-card">
+      <span class="progress-count" id="progress-count">0 / 0</span>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <details class="app-card" open>
+      <summary class="app-head"><strong>Grupo de items</strong></summary>
+      <ul class="checklist">
+        <li><input type="checkbox" class="cb" id="item-1"><label for="item-1">Descripción del paso a verificar</label></li>
+        <li><input type="checkbox" class="cb" id="item-2"><label for="item-2">Descripción del paso a verificar</label></li>
+      </ul>
+    </details>
+  </section>
+
+  <footer>
+    <span>Fuente / alcance del análisis.</span>
+    <span>Generado por NOMBRE_AUTOR · <span class="mono">YYYY-MM-DD</span></span>
+  </footer>
+
+</div>
+
+<script>
+  // ARQUETIPO: checklist/smoke-sheet — persistencia en localStorage + barra de progreso.
+  // Cambia STORAGE_KEY por artefacto (namespaced, p.ej. 'smoke-sheet-v1', 'a11y-pis-v1').
+  (function(){
+    var STORAGE_KEY = 'qa-artefact-checklist-v1';
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('.cb'));
+    var fill = document.getElementById('progress-fill');
+    var count = document.getElementById('progress-count');
+
+    function loadState(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }catch(e){ return {}; } }
+    function saveState(s){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }catch(e){} }
+    function update(){
+      var checked = boxes.filter(function(b){ return b.checked; }).length;
+      var total = boxes.length;
+      if(fill) fill.style.width = (total ? Math.round(checked/total*100) : 0) + '%';
+      if(count) count.textContent = checked + ' / ' + total;
+    }
+
+    var state = loadState();
+    boxes.forEach(function(box){
+      if(state[box.id]) box.checked = true;
+      box.closest('li').classList.toggle('done', box.checked);
+      box.addEventListener('change', function(){
+        var s = loadState();
+        s[box.id] = box.checked;
+        saveState(s);
+        box.closest('li').classList.toggle('done', box.checked);
+        update();
+      });
+    });
+    update();
+  })();
+</script>
+
+</body></html>

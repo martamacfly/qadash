@@ -1,0 +1,41 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Config personal de QAdash (de ejemplo)
+#  `npm run setup` la copia a qadash.config.local.yaml (no se sube al repo) con tus rutas.
+#  Aquí va solo lo tuyo. Cómo trabaja tu equipo (herramientas, etiquetas, equipos, menú) va en
+#  el perfil de equipo que eliges en `profile`. Ver ../profiles/README.md.
+#  Cualquier clave de aquí pisa la del perfil.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Perfil de equipo: un nombre de ../profiles (p. ej. example) o la ruta a tu carpeta de perfil.
+profile: example
+
+server:
+  port: 4000
+
+claude:
+  # Binario de Claude Code. Vacío = el que trae el Agent SDK (usa tu mismo login).
+  executable: "[ruta_local]/.local/bin/claude"
+  # Carpeta desde la que arranca Claude: de aquí salen CLAUDE.md, memoria y MCP del proyecto.
+  workdir: "[ruta_local]/mi-producto"
+  # auto = el clasificador aprueba lo normal; lo que no tenga claro te lo pregunta el dashboard.
+  permissionMode: auto
+  # Opcional: fuerza un modelo concreto. Vacío = el de tus settings.
+  model:
+
+# Publicar artefactos: la herramienta Artifact solo existe en la CLI interactiva,
+# así que QAdash abre una terminal con Claude y este prompt ({{file}} = ruta del HTML). Solo macOS.
+publish:
+  terminal: Terminal      # app de macOS: Terminal, Warp, iTerm…
+  prompt: "publica {{file}} con qa-artefact"
+
+skills:
+  dir: ~/.claude/skills
+
+# Adjuntos de data/uploads: se borran pasados estos días (0 = nunca).
+uploads:
+  keepDays: 30
+
+# Tus rutas. Los manifiestos y las carpetas de informes del perfil las usan como {{config.<nombre>}}.
+vars:
+  featuresDir: "[ruta_local]/featuretest"
+  reportsRoot: "[ruta_local]"   # carpeta que contiene dogfood-reports, accessibility-reports…

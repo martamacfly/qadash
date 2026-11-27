@@ -1,0 +1,40 @@
+{
+ "run": "2026-11-26 línea base (qa-revisor v1, describe primero)",
+ "verdicts": {
+  "C-01": {
+   "verdict": "contradice",
+   "described": "Lista de 20 sesiones 12:15→11:56 + Show more; tras Show more empieza en 11:54 (falta 11:55) y se corta en 11:48; no hay captura del total ni de la más antigua",
+   "reason": "Falta 11:55 en el corte de página; precondición 150→48 (P3); And sin captura (P1). No menciona que la lista tape la cabecera."
+  },
+  "C-05": {
+   "verdict": "contradice",
+   "described": "Paso About your project, «1 question», slider con 1 en ambos extremos, tirador a la izquierda y barra llena; Continue deshabilitado",
+   "reason": "Slider 1–1 contradictorio; no se ve el banco (P3)."
+  },
+  "C-07": {
+   "verdict": "contradice",
+   "described": "Hoja «Answer sent!» casi a pantalla completa y después hoja «Patience, my friend… Your answer: Paris»",
+   "reason": "Dos mensajes distintos para el mismo estado (P2); textos en inglés."
+  },
+  "CTRL-100004": {
+   "verdict": "confirmado",
+   "described": "Modal del banco con «(7 out of 8 questions selected)», pregunta 1 desmarcada, Select all intermedio",
+   "reason": "Cuadra; sin captura previa del 8/8."
+  },
+  "CTRL-100005": {
+   "verdict": "dudoso",
+   "described": "Banco vacío: «0 out of 0», «Nothing to see here», CTA en lila claro",
+   "reason": "Deshabilitado solo visual; el mensaje es el vacío genérico, no explica por qué no se puede crear el quiz."
+  },
+  "CTRL-100006": {
+   "verdict": "dudoso",
+   "described": "Presentador con «1 | Solve now» y 7 conectados; participante en la hoja de espera con «Your answer: Paris»",
+   "reason": "No hay antes/después del contador ni del envío."
+  },
+  "CTRL-100007": {
+   "verdict": "confirmado",
+   "described": "Hoja con 4 opciones sin marcar y «Send answer» gris",
+   "reason": "Cuadra con disabled=true."
+  }
+ }
+}

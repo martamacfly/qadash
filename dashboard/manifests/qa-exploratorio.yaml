@@ -1,0 +1,60 @@
+# Manifiesto de dashboard para la skill qa-exploratorio (antes dogfood; testing exploratorio por personas).
+# La skill elige las personas, busca sola cómo llegar a la feature, saca la URL del mensaje
+# («producción» = la URL de producción del perfil), de la tarea QA o de la PR, y publica siempre el informe.
+# Personas, cuenta o plan concretos se piden en «Notas para Claude».
+
+skill: qa-exploratorio
+title: Testing exploratorio
+runTitle: "exploratorio · {{target}}"
+
+inputs:
+  - id: target
+    label: Qué exploro
+    type: text
+    required: true
+    placeholder: "p. ej. compartir un proyecto, gestión de invitaciones, el editor completo"
+
+  - id: url
+    label: URL del entorno
+    type: url
+    placeholder: "https://mi-pr-123.preview.example.com · vacío = producción"
+    help: Opcional. Si la dejas vacía se explora producción, salvo que en las notas haya una tarea QA o una PR con su ED.
+
+  - id: moviles
+    label: En móviles
+    type: checkboxes
+    help: Opcional. Repite la prueba con perfiles de dispositivo de featuretest/personas.json (móvil, idioma, letra, red…). Sin marcar, solo en escritorio.
+    optionsFrom: { json: "{{config.featuresDir}}/personas.json", list: personas, value: id, label: label }
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 3
+    placeholder: "p. ej. solo novata y permisos, con la cuenta Free, céntrate en móvil, ya sé que X falla…"
+
+prompt: |
+  /qa-exploratorio
+  Qué explorar: {{target}}
+  Entorno: {{url}}
+  Entorno: {{prodDefault}}
+  En móviles, con estos perfiles de dispositivo: {{moviles}}
+  Notas: {{notes}}
+
+derived:
+  prodDefault:
+    when: { url: "" }
+    value: "producción ({{config.productionUrl}}), salvo que las notas den una tarea QA o una PR con su ED"
+
+phases:
+  - title: Alcance
+    match: ["FASE 0", "personas\\.md", "issue-taxonomy"]
+  - title: Entorno
+    match: ["FASE 1"]
+  - title: Login
+    match: ["FASE 2", "qa-login", "storage-state"]
+  - title: Exploración
+    match: ["FASE 3", "FASE 4(?![.\\d])", "mcp__playwright", "personas\\.js"]
+  - title: Verificación
+    match: ["FASE 4\\.5", "qa-revisor", "check_findings"]
+  - title: Informe
+    match: ["FASE 5", "_cobertura", "^Artifact\\b", "base\\.html"]

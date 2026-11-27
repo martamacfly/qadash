@@ -1,0 +1,78 @@
+# Manifiesto de dashboard para la skill qa-analitico (QA Lead ISTQB por módulos).
+# La skill elige el módulo según lo que se le pide: aquí se elige en el formulario.
+
+skill: qa-analitico
+title: QA analítico
+runTitle: "qa-analitico · {{topic}}"
+
+inputs:
+  - id: module
+    label: Qué necesitas
+    type: select
+    required: true
+    default: "análisis de requisitos QA (módulo A): fortalezas, ambigüedades, preguntas para el equipo y requisitos que faltan"
+    options:
+      - { value: "análisis de requisitos QA (módulo A): fortalezas, ambigüedades, preguntas para el equipo y requisitos que faltan", label: "Análisis de requisitos · ambigüedades y preguntas para el equipo" }
+      - { value: "estrategia y plan de pruebas (módulo B)", label: "Estrategia o plan de pruebas" }
+      - { value: "escenarios BDD / Gherkin (módulo C)", label: "Escenarios BDD / Gherkin" }
+      - { value: "matriz de trazabilidad (módulo D)", label: "Matriz de trazabilidad" }
+      - { value: "análisis de riesgo de calidad (módulo E)", label: "Análisis de riesgo de calidad" }
+      - { value: "test charter para una sesión exploratoria (módulo F)", label: "Test charter para una sesión exploratoria" }
+      - { value: "métricas y KPIs de calidad (módulo H)", label: "Métricas y KPIs de calidad" }
+      - { value: "consulta ISTQB o de buenas prácticas (módulos I y J)", label: "Consulta ISTQB o buenas prácticas" }
+
+  - id: topic
+    label: Sobre qué
+    type: text
+    required: true
+    placeholder: "p. ej. mi feature, sprint 22, release de noviembre"
+
+  - id: material
+    label: Material
+    type: textarea
+    rows: 8
+    placeholder: "Pega requisitos, US, criterios, datos del sprint, o tu pregunta…"
+    help: Lo que tenga que leer Claude. Para una consulta, basta con la pregunta.
+
+  - id: sources
+    label: Enlaces
+    type: textarea
+    rows: 2
+    placeholder: "Tareas de ClickUp, Figma, documentos o rutas del repo (uno por línea)"
+
+  - id: output
+    label: Formato del resultado
+    type: radio
+    required: true
+    default: chat
+    options:
+      - { value: chat, label: En el chat }
+      - { value: artefacto, label: "HTML con qa-artefact (luego lo publicas con el botón)" }
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 2
+    placeholder: "p. ej. solo riesgos altos, en formato tabla, para presentárselo a producto…"
+
+prompt: |
+  /qa-analitico
+  Qué necesito: {{module}}
+  Sobre: {{topic}}
+  Material: {{material}}
+  Enlaces (léelos): {{sources}}
+  Notas: {{notes}}
+  Formato: {{asArtifact}}
+
+derived:
+  asArtifact:
+    when: { output: artefacto }
+    value: "genera además el HTML con la plantilla de qa-artefact y dime la ruta; no intentes publicarlo (desde aquí no hay herramienta Artifact)."
+
+phases:
+  - title: Lectura
+    match: ["mcp__clickup__", "mcp__figma__", "^(Read|WebFetch)\\b"]
+  - title: Análisis
+    match: ["^##\\s", "Módulo [A-J]"]
+  - title: Resultado
+    match: ["^Write\\b", "\\.html"]

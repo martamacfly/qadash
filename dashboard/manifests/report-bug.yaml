@@ -1,0 +1,43 @@
+# Manifiesto de dashboard para la skill report-bug.
+# La skill deduce el tipo de bug (QA de un desarrollo → `qa`, subtarea de la tarea de desarrollo;
+# producción → `bug` + `production` + `qa-production`, suelta en la lista del equipo), la prioridad
+# y la ubicación, comprueba duplicados y crea la tarea sin vista previa. Si algo debe ser distinto
+# (prioridad, tarea padre…), se escribe en las notas.
+
+skill: report-bug
+title: Reportar bug
+
+inputs:
+  - id: notes
+    label: Notas del bug
+    type: textarea
+    rows: 10
+    required: true
+    placeholder: "Qué pasa, dónde (URL), pasos, qué debería pasar, casos de TestRail, tarea de desarrollo, IDs…"
+    help: Claude saca de aquí el título, las secciones, el tipo de bug, la prioridad y dónde va. Si algo debe ser distinto (p. ej. prioridad high), escríbelo aquí.
+
+  - id: evidence
+    label: Capturas o vídeos (rutas locales)
+    type: textarea
+    rows: 3
+    placeholder: "/Users/…/execution-logs/2026-11-04/screenshots/paso-3.png (una por línea)"
+    help: Claude las sube él mismo a la tarea.
+
+prompt: |
+  /report-bug
+  Notas del bug: {{notes}}
+  Evidencias locales para adjuntar: {{evidence}}
+
+  Si la comprobación de duplicados encuentra algún candidato, enséñalo como [título](url) con su estado y pregunta con AskUserQuestion qué hacer (comentar en el existente, reabrirlo, crear uno nuevo enlazado o crear igualmente). Si el tipo o el equipo no se pueden deducir, pregúntalos también con AskUserQuestion.
+
+phases:
+  - title: Borrador
+    match: ["^Skill\\b", "QA - "]
+  - title: Duplicados
+    match: ["mcp__clickup__clickup_search", "mcp__clickup__clickup_filter_tasks"]
+  - title: Crear tarea
+    match: ["mcp__clickup__clickup_create_task"]
+  - title: Comentario
+    match: ["mcp__clickup__clickup_create_comment"]
+  - title: Evidencias
+    match: ["clickup_request_attachment_upload", "X-Upload-Ticket"]

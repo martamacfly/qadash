@@ -1,0 +1,81 @@
+# Descripción corta de cada skill: el texto de «Qué hace» en su cabecera y en las tarjetas.
+# Una o dos frases: qué hace y qué obtienes. Si una skill no está aquí, se usa su SKILL.md.
+
+# ── Kickoff ──
+ready-for-qa: >-
+  A partir de una tarea de ClickUp crea la tarea de QA manual, genera los tests y los importa a
+  TestRail, y te abre en Chrome la tarea, el índice de entornos, la PR, el ED, el diseño, la tarea QA y TestRail.
+  Solo te pregunta la sección de TestRail.
+
+# ── Diseño de tests ──
+qa: >-
+  Convierte requisitos, diseños de Figma o una tarea de ClickUp en test cases BDD, los guarda
+  como .feature y los importa a TestRail con los metadatos deducidos.
+qa-code: >-
+  Lee un fichero, componente o endpoint del repo y genera test cases BDD a partir del código,
+  escritos en lenguaje de negocio.
+qa-drift: >-
+  Comprueba si los casos de una sección de TestRail siguen valiendo frente a las decisiones de ClickUp,
+  el código de origin/master y los diseños. Actualiza los desfasados, y lista obsoletos y posibles bugs sin borrar nada.
+qa-regresion: >-
+  Monta o actualiza el pack de regresión de una sección de TestRail: añade los casos que faltan,
+  actualiza los desactualizados según el código actual y crea el Run.
+qa-analitico: >-
+  QA Lead ISTQB a tu disposición: estrategia de pruebas, análisis de riesgos, trazabilidad,
+  métricas o escenarios Gherkin.
+pm-user-stories: >-
+  A partir de capturas de Figma o wireframes, escribe User Stories con criterios de aceptación
+  Given/When/Then.
+
+# ── Ejecución y exploración ──
+qa-auto: >-
+  Ejecuta escenarios BDD en el navegador contra el entorno que le indiques, sube los resultados
+  a TestRail y te deja un informe con capturas.
+qa-exploratorio: >-
+  Explora una feature como un usuario real buscando bugs y problemas de UX, y te publica un
+  informe con evidencias y severidad.
+accessibility-check: >-
+  Audita la accesibilidad (WCAG 2.2 AA) de una pantalla y te publica las mejoras priorizadas
+  con capturas y cómo arreglarlas.
+performance-check: >-
+  Mide el rendimiento de una URL (LCP, CLS, INP y Lighthouse), puede compararla con otra
+  para detectar regresiones y te publica el informe.
+
+# ── Bugs y tareas ──
+report-bug: >-
+  Crea un bug en ClickUp a partir de tus notas: decide si es de QA (subtarea) o de producción,
+  su prioridad y su lista, comprueba duplicados y adjunta las capturas.
+bug-clickup-finder: >-
+  Busca en ClickUp si un bug ya está reportado (por caso de TestRail, tarea padre, lista del equipo
+  y síntoma) y dice si es repetido, una posible regresión, parecido o nuevo. No crea nada.
+create-task-qa: >-
+  Crea una tarea de QA manual en la lista de QA del perfil con la plantilla del equipo, a partir de
+  tus notas o de una tarea de ClickUp; el equipo, la PR y el ED los saca ella.
+clickup-task-creator: >-
+  Crea una tarea cualquiera en ClickUp guiándote paso a paso por espacio, carpeta y lista.
+new-task: >-
+  Crea una tarea de producto o desarrollo en la lista de tu equipo con la plantilla
+  del equipo; la iniciativa, el sprint, los asignados y el feature flag los saca ella.
+
+# ── Informes ──
+clickup-sprint-qa: >-
+  Al empezar sprint, cambia la etiqueta Pokémon de las tareas activas de QA y actualiza
+  el filtro del board.
+clickup-report-qa: >-
+  Genera el informe visual del release: tickets cerrados y abiertos, dev-support y bugs
+  en backlog.
+clickup-release-doc-qa: >-
+  Rellena la página del release en el Doc «QA Releases», cierra las tareas terminadas
+  y avisa al equipo.
+dev-support: >-
+  Recoge los reportes nuevos del canal de dev-support en Slack y los registra en Airtable;
+  solo te pregunta por los que tienen dudas.
+
+qa-artefact: >-
+  Publica un entregable de QA (informe, matriz, checklist, guía) como artefacto con tu
+  estilo visual de siempre.
+
+# ── Mantenimiento ──
+qa-evals: >-
+  Pasa las evaluaciones de las propias skills (revisor de Pass, activación de skills y check_run.py) y
+  te dice si algún cambio las ha empeorado frente a la pasada anterior.

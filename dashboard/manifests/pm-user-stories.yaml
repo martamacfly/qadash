@@ -1,0 +1,93 @@
+# Manifiesto de dashboard para la skill pm-user-stories (diseño → User Stories Given/When/Then).
+# La skill parte de imágenes: desde el navegador no se pueden adjuntar, así que se dan
+# enlaces de Figma o rutas locales a capturas, que Claude abre él mismo.
+
+skill: pm-user-stories
+title: User Stories desde diseño
+runTitle: "pm-user-stories · {{featureName}}"
+
+inputs:
+  - id: designs
+    label: Diseños
+    type: textarea
+    rows: 4
+    required: true
+    placeholder: "https://www.figma.com/design/…?node-id=…\n/Users/…/Desktop/captura-modal.png\n(uno por línea)"
+    help: Enlaces de Figma o rutas locales a capturas o wireframes. Si son varias, se tratan como pantallas del mismo flujo.
+
+  - id: featureName
+    label: Qué es
+    type: text
+    placeholder: "p. ej. modal de compartir, onboarding de Play"
+
+  - id: context
+    label: Contexto
+    type: textarea
+    rows: 4
+    placeholder: "Qué hace la pantalla, quién la usa, reglas de negocio que no se ven en el diseño…"
+    help: Opcional, pero evita que Claude tenga que asumir.
+
+  - id: actor
+    label: Actor principal
+    type: text
+    placeholder: "p. ej. profesor con plan EDU, administrador del equipo"
+    help: Si lo dejas vacío, se usa «usuario autenticado» y se documenta la asunción.
+
+  - id: testrail
+    label: Crear test cases en TestRail
+    type: radio
+    required: true
+    default: no
+    options:
+      - { value: no, label: "No, solo las User Stories" }
+      - { value: si, label: "Sí, uno por escenario" }
+
+  - id: project
+    label: Proyecto de TestRail
+    type: text
+    required: true
+    remember: true
+    placeholder: "Nombre o ID, p. ej. Mi proyecto (1)"
+    showIf: { testrail: si }
+
+  - id: section
+    label: ID de la sección de TestRail
+    type: text
+    required: true
+    placeholder: "p. ej. 123456 (parámetro section_id en la URL de la sección)"
+    help: La sección tiene que existir ya; la skill nunca crea secciones.
+    showIf: { testrail: si }
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 2
+    placeholder: "p. ej. céntrate en los estados de error, ignora la barra lateral…"
+
+prompt: |
+  /pm-user-stories
+  Diseños (abre cada uno: Figma con su MCP, rutas locales con Read): {{designs}}
+  Qué es: {{featureName}}
+  Contexto: {{context}}
+  Actor principal: {{actor}}
+  Notas: {{notes}}
+  TestRail: {{trNo}}
+  TestRail: {{trYes}}
+  Proyecto de TestRail: {{project}}
+  Sección de TestRail (ID dado por mí, úsala sin preguntar): {{section}}
+
+derived:
+  trNo:
+    when: { testrail: no }
+    value: "no crees test cases; termina con las User Stories."
+  trYes:
+    when: { testrail: si }
+    value: "al terminar las User Stories, crea los test cases (Paso 4) en el proyecto y la sección que indico, sin volver a preguntarlos."
+
+phases:
+  - title: Diseño
+    match: ["mcp__figma__", "^Read\\b"]
+  - title: User Stories
+    match: ["US-0?1\\b", "Feature:"]
+  - title: TestRail
+    match: ["mcp__testrail__addCase"]

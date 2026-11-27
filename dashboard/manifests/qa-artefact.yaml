@@ -1,0 +1,74 @@
+# Manifiesto de dashboard para la skill qa-artefact (entregable de QA con el estilo de siempre).
+# Desde QAdash no existe la herramienta Artifact: Claude deja el HTML en disco y se publica
+# con el botón «Publicar en claude.ai» de la ejecución, que abre Claude en la terminal.
+
+skill: qa-artefact
+title: Artefacto de QA
+runTitle: "qa-artefact · {{title}}"
+
+requireOneOf: [files, content]
+
+inputs:
+  - id: title
+    label: Título
+    type: text
+    required: true
+    placeholder: "p. ej. Auditoría de accesibilidad · modal de compartir"
+
+  - id: files
+    label: Ficheros de origen
+    type: textarea
+    rows: 3
+    placeholder: "/Users/…/dogfood-reports/…/report.md (uno por línea)"
+    help: Informes en markdown, .feature, CSV… Claude los lee él.
+
+  - id: content
+    label: Contenido
+    type: textarea
+    rows: 8
+    placeholder: Pega aquí el contenido si no está en un fichero…
+
+  - id: archetype
+    label: Tipo de artefacto
+    type: select
+    default: ""
+    options:
+      - { value: "", label: "Que lo elija Claude" }
+      - { value: "Informe/Auditoría", label: "Informe o auditoría con hallazgos" }
+      - { value: "Documento de referencia", label: "Documento de referencia (matriz, inventario)" }
+      - { value: "Checklist/Smoke sheet", label: "Checklist o smoke sheet" }
+      - { value: "Docs/Wiki", label: "Guía o wiki interna" }
+      - { value: "Matriz de test ejecutable", label: "Matriz de test ejecutable" }
+      - { value: "Ficha de skill", label: "Ficha de skill" }
+
+  - id: outDir
+    label: Dónde guardar el HTML
+    type: text
+    remember: true
+    placeholder: "p. ej. ~/qa-artefactos/"
+    help: Opcional. Si lo dejas vacío, Claude lo guarda junto al primer fichero de origen.
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 2
+    placeholder: "p. ej. con checklist final, acento violeta, solo los hallazgos medium o más…"
+
+prompt: |
+  /qa-artefact
+  Título: {{title}}
+  Ficheros de origen (léelos): {{files}}
+  Contenido: {{content}}
+  Arquetipo: {{archetype}}
+  Guarda el HTML en: {{outDir}}
+  Notas: {{notes}}
+
+  Desde aquí no tienes la herramienta Artifact: haz todo el flujo de la skill hasta tener el HTML final en disco (partiendo de templates/base.html) y termina diciendo su ruta absoluta. No intentes publicarlo: lo publico yo desde el dashboard.
+
+phases:
+  - title: Origen
+    match: ["^Read\\b"]
+  - title: Plantilla
+    match: ["base\\.html"]
+  - title: HTML
+    match: ["^Write\\b.*\\.html"]

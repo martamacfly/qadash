@@ -1,0 +1,24 @@
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Dashboard: config personal e historial local
+dashboard/data/
+dashboard/config/*.local.yaml
+
+# Claude Code: permisos personales
+.claude/settings.local.json
+
+# Credenciales y sesiones de prueba: nunca al repo
+qa-users.json
+**/.auth/
+*.env
+.env*
+
+# Capturas y logs de ejecuciones
+*.log
+**/execution-logs/
+
+# Python
+__pycache__/
+*.pyc

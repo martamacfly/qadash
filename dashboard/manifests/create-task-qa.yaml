@@ -1,0 +1,47 @@
+# Manifiesto de dashboard para la skill create-task-qa (tarea de QA manual en la lista de QA del perfil).
+# La skill deduce el equipo por la carpeta de ClickUp, busca PR y ED ella misma, asigna siempre la
+# tarea a la usuaria y la crea sin vista previa. Aquí solo hace falta la tarea o las notas.
+
+skill: create-task-qa
+title: Tarea de QA manual
+runTitle: "create-task-qa · {{source}}"
+
+requireOneOf: [source, notes]
+
+inputs:
+  - id: source
+    label: Tarea de ClickUp de origen
+    type: text
+    placeholder: "https://app.clickup.com/t/… o TASK-123"
+    help: Claude lee su descripción, subtareas y comentarios. Es la tarea de desarrollo y de su carpeta sale el equipo.
+
+  - id: notes
+    label: Notas
+    type: textarea
+    rows: 6
+    placeholder: "Qué hay que probar, la HU, enlaces… o correcciones a lo que deduzca (equipo, PR, ED, FF)"
+
+  - id: evidence
+    label: Capturas o vídeos (rutas locales)
+    type: textarea
+    rows: 2
+    placeholder: "/Users/…/screenshots/paso-3.png (una por línea)"
+    help: Claude las sube él mismo a la tarea.
+
+prompt: |
+  /create-task-qa
+  Tarea de ClickUp de origen: {{source}}
+  Notas: {{notes}}
+  Evidencias locales para adjuntar: {{evidence}}
+
+  Si el equipo no se puede deducir, pregúntamelo con AskUserQuestion.
+
+phases:
+  - title: Origen
+    match: ["mcp__clickup__clickup_get_task"]
+  - title: Crear tarea
+    match: ["mcp__clickup__clickup_create_task"]
+  - title: To-do y enlace
+    match: ["mcp__clickup__clickup_update_task", "clickup_add_task_link"]
+  - title: Evidencias
+    match: ["clickup_request_attachment_upload", "X-Upload-Ticket"]

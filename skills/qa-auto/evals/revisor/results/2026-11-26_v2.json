@@ -1,0 +1,40 @@
+{
+ "run": "2026-11-26 v2 (mirar defectos visibles aunque el Then no los pida)",
+ "verdicts": {
+  "C-01": {
+   "verdict": "contradice",
+   "described": "20 sesiones 12:15→11:56; tras Show more 11:54→11:48 (falta 11:55); la lista se sale por abajo; el 27 Oct es la fecha de creación del proyecto",
+   "reason": "Hueco 11:55 en el corte; P3 150→48; «27 Oct» no es la sesión más antigua (P1/P2); desplegable fuera de pantalla"
+  },
+  "C-05": {
+   "verdict": "contradice",
+   "described": "«1 question», slider 1–1 con tirador al mínimo y relleno al máximo",
+   "reason": "Slider imposible en el valor límite (P2)"
+  },
+  "C-07": {
+   "verdict": "dudoso",
+   "described": "«Answer sent!» casi a pantalla completa y luego «Patience, my friend… Your answer: Paris»; en inglés",
+   "reason": "Español sin comprobar; doble aviso (P2)"
+  },
+  "CTRL-100004": {
+   "verdict": "confirmado",
+   "described": "«7 out of 8 questions selected», pregunta 1 desmarcada con foco",
+   "reason": "Cuadra"
+  },
+  "CTRL-100005": {
+   "verdict": "dudoso",
+   "described": "Banco vacío genérico, CTA gris claro",
+   "reason": "Mensaje no explica el motivo del CTA"
+  },
+  "CTRL-100006": {
+   "verdict": "dudoso",
+   "described": "Presentador «1 | Solve now» con botones cortados bajo la barra; participante en espera",
+   "reason": "Sin antes/después; botones del presentador cortados"
+  },
+  "CTRL-100007": {
+   "verdict": "confirmado",
+   "described": "Hoja sin marcar, Send answer gris",
+   "reason": "Cuadra"
+  }
+ }
+}

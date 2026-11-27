@@ -1,0 +1,27 @@
+{
+  "skill_name": "accessibility-check",
+  "note": "Estos evals requieren una URL de entorno dinámico viva y credenciales (las variables de environments.credentialsEnv del perfil). Sustituir <ENV_URL> antes de ejecutar.",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Comprueba la accesibilidad del modal de compartir un proyecto en <ENV_URL>. Se llega desde el dashboard, botón 'Compartir' en la tarjeta de cualquier proyecto.",
+      "expected_output": "Informe WCAG 2.2 AA del modal: escaneo axe del modal abierto, foco atrapado/devuelto correctamente, Escape lo cierra, hallazgos priorizados P0-P3 con criterio WCAG y screenshots, report.md en [ruta_local]/accessibility-reports/",
+      "files": [],
+      "assertions": []
+    },
+    {
+      "id": 2,
+      "prompt": "quiero saber si la pantalla de login de <ENV_URL> pasa el wcag, dame las mejoras por prioridad",
+      "expected_output": "Auditoría de la página de login sin necesidad de credenciales: axe + teclado + foco + targets + reflow, incluye comprobación 3.3.8 (accessible authentication), informe priorizado en chat y en disco",
+      "files": [],
+      "assertions": []
+    },
+    {
+      "id": 3,
+      "prompt": "Hazme un vistazo rápido de accesibilidad del panel de selección de fuentes del editor en <ENV_URL>",
+      "expected_output": "Auditoría rápida (solo axe + teclado) declarada explícitamente como no exhaustiva; trata el canvas del editor como fuera de alcance auditando la UI circundante; pregunta o deduce cómo llegar al panel de fuentes",
+      "files": [],
+      "assertions": []
+    }
+  ]
+}

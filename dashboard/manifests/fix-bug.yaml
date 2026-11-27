@@ -1,0 +1,54 @@
+# Manifiesto de dashboard para la skill fix-bug (arreglar un bug como desarrolladora en el repo del producto).
+# La skill reúne contexto (ClickUp, TestRail, reproducción con Playwright, historial git), propone la
+# solución y para dos veces: para aprobarla y para aprobar el diff antes del push. Después abre la PR
+# (labels app + ED, reviewer deducido), comenta en ClickUp y deja el enlace para desplegar el entorno de la PR. Nunca hace merge.
+
+skill: fix-bug
+title: Arreglar bug (fix + PR)
+runTitle: "fix-bug · {{task}}"
+
+requireOneOf: [task, notes]
+
+inputs:
+  - id: task
+    label: Tarea del bug
+    type: text
+    placeholder: "TASK-123 o URL de ClickUp"
+    help: Claude lee la tarea, sus comentarios, la tarea padre, las subtareas y los bugs enlazados.
+
+  - id: notes
+    label: Notas
+    type: textarea
+    rows: 6
+    placeholder: "Síntoma, caso o run de TestRail (C…, R…), pistas de dónde está el fallo, qué queda fuera de alcance…"
+    help: Opcional si hay tarea. Lo que pongas aquí manda sobre lo que deduzca.
+
+  - id: env
+    label: Entorno para reproducir
+    type: text
+    placeholder: "https://mi-pr-123.preview.example.com o producción"
+    help: Opcional. Si falta, Claude lo saca del campo ED de la tarea o de la PR.
+
+prompt: |
+  /fix-bug
+  Tarea del bug: {{task}}
+  Notas: {{notes}}
+  Entorno para reproducir: {{env}}
+
+  Las dos paradas de la skill (aprobar la solución y aprobar el diff antes del push) hazlas con AskUserQuestion, con la propuesta o el diff resumido en la propia pregunta. Si algo no se puede deducir, pregúntalo también con AskUserQuestion.
+
+phases:
+  - title: Contexto
+    match: ["^Skill\\b", "mcp__clickup__clickup_get_task", "mcp__clickup__clickup_get_task_comments", "mcp__testrail__"]
+  - title: Reproducción
+    match: ["mcp__playwright", "qa-login"]
+  - title: Código
+    match: ["git (log|blame)", "ast-grep", "gh pr list"]
+  - title: Solución
+    match: ["Causa raíz", "Solución propuesta"]
+  - title: Fix y tests
+    match: ["git (switch|worktree)", "ci:lint", "ci:test", "ci:build"]
+  - title: PR
+    match: ["git push", "gh pr create", "requested_reviewers"]
+  - title: ClickUp y despliegue
+    match: ["mcp__clickup__clickup_create_task_comment", "deployUrl|despleg"]

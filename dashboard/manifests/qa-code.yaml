@@ -1,0 +1,73 @@
+# Manifiesto de dashboard para la skill qa-code (código del repo → test cases BDD → TestRail).
+# La skill deduce los metadatos (tarea de ClickUp por el PD de la rama/PR/commits, LT por el equipo,
+# Role ALL, proyecto 8, sin Labels en el 8), escribe los .feature sin pedir aprobación e importa a la
+# sección que le des. Si algo debe ser distinto, se escribe en «Notas para Claude».
+
+skill: qa-code
+title: Test cases desde código
+runTitle: "qa-code · {{code}}"
+
+inputs:
+  - id: code
+    label: Código a analizar
+    type: textarea
+    rows: 4
+    required: true
+    placeholder: "Rutas del repo, o nombres de componente, hook, función o endpoint (uno por línea)\np. ej. apps/editor/src/features/ai-panel/\nuseQuestionBank"
+    help: "Rutas relativas al repo. Si das un nombre sin ruta, Claude lo localiza él."
+
+  - id: importMode
+    label: Importar a TestRail
+    type: radio
+    required: true
+    default: si
+    options:
+      - { value: si, label: "Sí, importar" }
+      - { value: no, label: No importar }
+
+  - id: section
+    label: ID de la sección de TestRail
+    type: text
+    placeholder: "p. ej. 123456 (parámetro section_id en la URL de la sección)"
+    help: La sección tiene que existir ya; la skill nunca crea secciones. Si lo dejas vacío, te lo pide al final.
+    showIf: { importMode: si }
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 3
+    placeholder: "p. ej. lee origin/master, céntrate en los permisos por rol, la tarea es TASK-123, Role EDU…"
+
+prompt: |
+  /qa-code
+  Código a analizar: {{code}}
+  Notas: {{notes}}
+
+  TestRail (lo que no aparece, dedúcelo como dice la FASE 3):
+  - Importar a TestRail: {{importNo}}
+  - Sección de TestRail (ID dado por mí, úsala sin preguntar): {{section}}
+
+  Si tienes que preguntarme algo (la sección si falta, el LT si no se puede deducir), hazlo con AskUserQuestion cuando haya opciones cerradas.
+
+derived:
+  importNo:
+    when: { importMode: no }
+    value: "no; tras escribir los .feature termina"
+
+phases:
+  - title: Código
+    match: ["FASE 0", "^(Read|Grep|Glob)\\b"]
+  - title: Análisis
+    match: ["FASE 1"]
+  - title: User Stories
+    match: ["FASE 2", "US-1\\b"]
+  - title: Metadatos
+    match: ["FASE 3"]
+  - title: Gherkin
+    match: ["FASE 4(?![.\\d])"]
+  - title: Revisión
+    match: ["FASE 4\\.6", "^Agent\\b"]
+  - title: Escritura
+    match: ["FASE 5", "^Write\\b.*\\.feature"]
+  - title: TestRail
+    match: ["FASE 6", "mcp__testrail__addCase"]

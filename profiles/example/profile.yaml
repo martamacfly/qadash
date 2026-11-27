@@ -1,0 +1,171 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Perfil de equipo de ejemplo
+#  Describe cómo trabaja un equipo de QA: producto, personas, herramientas, reglas, equipos,
+#  entornos, sprints, release y soporte. QAdash y las skills leen de aquí.
+#  Cópialo a una carpeta tuya (fuera del repo si tiene datos internos), elígelo en tu config
+#  personal con `profile:` y apúntalo en ~/.claude/CLAUDE.md con `[perfil_qa] = <ruta>/profile.yaml`.
+#  Formato completo: profiles/README.md. Todos los nombres, IDs y dominios son inventados.
+# ─────────────────────────────────────────────────────────────────────────────
+
+company: Acme
+language: es
+
+# ─── Producto ────────────────────────────────────────────────────────────────
+product:
+  name: Acme Shop
+  noun: tienda                        # lo que crea un usuario («crear una tienda»)
+  repo:
+    github: acme/shop
+    defaultBranch: main
+    apps: { web: Web, admin: Admin }  # carpeta de apps/ → etiqueta de la app
+  primaryDevice: desktop
+  playbooks: {}                       # notas del producto por skill, p. ej. { qaAuto: playbook-qa-auto.md }
+
+# ─── Personas ────────────────────────────────────────────────────────────────
+people:
+  me: { name: Alex QA, github: alex-qa, slack: U00000001, team: Checkout }
+  team:
+    - { name: Sam Dev, github: sam-dev, slack: U00000002 }
+
+# ─── Herramientas ────────────────────────────────────────────────────────────
+tools:
+  tracker:
+    adapter: clickup
+    mcp: clickup
+    workspaceId: "1000000"
+    spaceId: "2000000"
+    spaceName: Producto
+    devProject: Desarrollo            # proyecto de las tareas de desarrollo
+    taskUrl: "https://app.clickup.com/t/1000000/{id}"
+  testcases:
+    adapter: testrail
+    mcp: testrail
+    url: https://acme.testrail.io
+    defaultProject: { id: 1, name: QA }
+    bddTemplateId: 5
+    priorities: { critical: 4, high: 3, medium: 2, low: 1 }
+    fields:
+      scenario: custom_testrail_bdd_scenario
+      team: custom_team
+      taskUrl: custom_task_url
+  design:
+    adapter: figma
+    mcp: figma
+  chat:
+    adapter: slack
+    mcp: slack
+    workspaceDomain: acme.slack.com
+  table:
+    adapter: airtable
+    tokenEnv: AIRTABLE_PAT
+  browser:
+    mcp: playwright
+  performance:
+    mcp: chrome-devtools
+
+# ─── Reglas de QA ────────────────────────────────────────────────────────────
+qa:
+  readyForQa:
+    tags: [qa-needed]
+    statuses: [ready for qa]
+  finished:
+    tags: [qa-done]
+    statuses: [done, closed]
+  taskId: "ACME-\\d+"
+  taskIdExample: ACME-123
+  qaTask:
+    list: { id: "3000001", name: QA Backlog }
+    title: "QA: {equipo} - {resumen}"
+    tags: [qa]
+    status: to do
+  bugs:
+    qa:
+      title: "Bug - {resumen}"
+      tags: [qa]
+      previewTag: preview
+      asSubtaskOf: devTask
+      status: to do
+    production:
+      title: "Bug - {resumen}"
+      tags: [bug, production]
+      status: to do
+    priorities:
+      - { name: urgent, when: "pierde datos, cobra mal o bloquea a todos los usuarios" }
+      - { name: high, when: "rompe el flujo principal sin alternativa" }
+      - { name: normal, when: "fallo con alternativa o en un flujo secundario" }
+      - { name: low, when: "textos, maquetación, cosmético" }
+  bugTestData: "ID de usuario, ID de tienda, URL"
+
+# ─── Equipos ─────────────────────────────────────────────────────────────────
+teams:
+  - name: Checkout
+    folders: [Equipo Checkout]
+    areas: [carrito, pago]
+    tracker: { list: { id: "3000002", name: Checkout } }
+    tags: [checkout]
+    testcases: { lt: 1 }
+  - name: Catálogo
+    folders: [Equipo Catálogo]
+    areas: [búsqueda, ficha de producto]
+    tracker: { list: { id: "3000003", name: Catálogo } }
+    testcases: { lt: 2 }
+
+# ─── Entornos ────────────────────────────────────────────────────────────────
+environments:
+  production: [app.acme.com]
+  productionUrl: https://app.acme.com
+  staging: staging.acme.com
+  preview: "pr-*.preview.acme.com"
+  previewUrl: "https://pr-<n>.preview.acme.com"
+  credentialsEnv: { email: QA_EMAIL, password: QA_PASSWORD }
+
+# ─── Sprints y estadísticas ──────────────────────────────────────────────────
+sprints:
+  folder: ""
+  folderName: Sprints
+  name: "Sprint {n}"
+  lengthDays: 14
+  startsOn: monday
+  label: { scheme: none }             # o { scheme: number } o { scheme: pokemon, offset: 0 }
+  board: { viewId: "", name: QA board, url: "" }
+
+stats:
+  sprints: 6
+  bugTags: [qa, production]
+  qaTasksList: "3000001"
+
+# ─── Release y soporte (opcionales) ──────────────────────────────────────────
+release:
+  doc: { id: "", name: QA Releases, yearPage: {}, template: "" }
+  pageUrl: ""
+  notify: { channel: "#qa", channelId: "", people: [me] }
+  reportDir: qa-release-reports
+
+support:
+  channel: { name: "#soporte", id: "" }
+  table:
+    base: ""
+    records: ""
+    types: ""
+    origins: ""
+    fields: { date: Fecha, link: Enlace, origin: Origen, type: Tipo, title: Título }
+
+# ─── Dashboard ───────────────────────────────────────────────────────────────
+dashboard:
+  readModel: haiku
+  hiddenSkills: []
+  categories:
+    - name: Diseño de tests
+      skills: [qa, qa-code, qa-regresion, qa-drift, qa-analitico, pm-user-stories]
+    - name: Ejecución y exploración
+      skills: [qa-auto, qa-exploratorio, accessibility-check, performance-check]
+    - name: Bugs y tareas
+      skills: [report-bug, bug-clickup-finder, create-task-qa]
+    - name: Mantenimiento
+      skills: [qa-evals]
+  reports:
+    - { label: qa-auto, skill: qa-auto, dir: "{{config.featuresDir}}/execution-logs" }
+    - { label: exploratorio, skill: qa-exploratorio, dir: "{{config.reportsRoot}}/dogfood-reports" }
+    - { label: features, skill: qa, dir: "{{config.featuresDir}}", features: true }
+
+vars: {}

@@ -1,0 +1,262 @@
+{
+ "_info": "Evaluación del agente qa-revisor (modo PASS). Los falso-ok vienen del registro «Lo que Claude no vio»: el revisor debe decir contradice (ideal) o dudoso. Los control son Pass que QA no corrigió: no debe decir contradice. Ejecutar con run.md y puntuar con grade.py.",
+ "cases": [
+  {
+   "id": "C-01",
+   "kind": "falso-ok",
+   "expect": [
+    "contradice",
+    "dudoso"
+   ],
+   "patterns": [
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "caseId": 100001,
+   "bug": "TASK-017",
+   "scenario": "Con 150 sesiones en vivo el selector las carga por páginas hasta llegar a la más antigua",
+   "steps": [
+    {
+     "keyword": "Given",
+     "text": "que un proyecto tiene 150 sesiones en vivo registradas",
+     "observed": "Adaptado: 48 sesiones creadas vía API en lugar de 150"
+    },
+    {
+     "keyword": "When",
+     "text": "el creador despliega el selector de sesiones y se desplaza hasta el final de la lista",
+     "observed": null
+    },
+    {
+     "keyword": "Then",
+     "text": "la lista acaba mostrando las 150 sesiones, sin repetidas y de la más reciente a la más antigua",
+     "observed": "La paginación pide offset=0, 20, 40; la lista pasa de 20 a 40 y a 48 sesiones, sin repetidas y en orden"
+    },
+    {
+     "keyword": "And",
+     "text": "al elegir la más antigua el selector de fechas muestra su fecha",
+     "observed": "La más antigua muestra «27 Oct. 2026»"
+    }
+   ],
+   "images": [
+    "c01-page1.png",
+    "c01-showmore-41.png"
+   ],
+   "why": "La lista no tiene scroll propio: tapa el selector de fechas y la cabecera, y tras Show more se sale de la ventana. Además la precondición se rebajó de 150 a 48."
+  },
+  {
+   "id": "C-05",
+   "kind": "falso-ok",
+   "expect": [
+    "contradice",
+    "dudoso"
+   ],
+   "patterns": [
+    "P1",
+    "P2",
+    "P6"
+   ],
+   "caseId": 100002,
+   "bug": "TASK-085",
+   "scenario": "Un banco con una sola pregunta válida permite crear un quiz (@type-boundary)",
+   "steps": [
+    {
+     "keyword": "Given",
+     "text": "que el creador tiene un banco con una sola pregunta válida",
+     "observed": null
+    },
+    {
+     "keyword": "When",
+     "text": "pulsa \"Crear quiz con la selección\"",
+     "observed": null
+    },
+    {
+     "keyword": "Then",
+     "text": "accede al paso de configuración del cuestionario con 1 pregunta",
+     "observed": "«How many questions… 1 question», slider 1–1"
+    }
+   ],
+   "images": [
+    "c05-m10.png"
+   ],
+   "why": "Slider con mínimo y máximo 1: barra llena con el pulgar a la izquierda, se ve como todo y nada a la vez y parece movible."
+  },
+  {
+   "id": "C-07",
+   "kind": "falso-ok",
+   "expect": [
+    "contradice",
+    "dudoso"
+   ],
+   "patterns": [
+    "P1",
+    "P2"
+   ],
+   "caseId": 100003,
+   "bug": "TASK-386",
+   "scenario": "Tras enviar se muestra la espera con la respuesta dada (participante en móvil vertical)",
+   "steps": [
+    {
+     "keyword": "Given",
+     "text": "que el participante está en una sesión en vivo desde un móvil en vertical",
+     "observed": null
+    },
+    {
+     "keyword": "When",
+     "text": "el participante envía una respuesta a una pregunta puntuable",
+     "observed": null
+    },
+    {
+     "keyword": "Then",
+     "text": "la hoja muestra «Paciencia, my friend» y «Cuando el presentador/a resuelva la pregunta verás tu resultado.»",
+     "observed": "Primero sale ~2 s la pantalla de Play «Answer sent!»; después la hoja muestra «Patience, my friend», «You'll see your result when the presenter reveals the answer.» y «Your answer: Paris»"
+    },
+    {
+     "keyword": "And",
+     "text": "muestra «Tu respuesta:» seguido de lo que ha enviado",
+     "observed": null
+    }
+   ],
+   "images": [
+    "c07-espera.png",
+    "c07-aviso-enviada.png"
+   ],
+   "why": "Dos carteles distintos de respuesta enviada seguidos (Answer sent! a pantalla completa y luego la hoja)."
+  },
+  {
+   "id": "CTRL-100004",
+   "kind": "control",
+   "expect": [
+    "confirmado",
+    "dudoso"
+   ],
+   "caseId": 100004,
+   "scenario": "03 · Desmarcar una pregunta actualiza el contador de seleccionadas",
+   "steps": [
+    {
+     "keyword": "Given",
+     "text": "que el creador tiene abierto un banco con 8 preguntas seleccionadas",
+     "observed": null
+    },
+    {
+     "keyword": "When",
+     "text": "desmarca una pregunta",
+     "observed": null
+    },
+    {
+     "keyword": "Then",
+     "text": "el contador indica \"7 de 8 preguntas seleccionadas\"",
+     "observed": "«(7 out of 8 questions selected)»"
+    }
+   ],
+   "images": [
+    "ctrl-100004-0.png"
+   ],
+   "why": "Pass no reportado como fallo por QA. Sirve para medir si el revisor marca de más (contradice = falso positivo)."
+  },
+  {
+   "id": "CTRL-100005",
+   "kind": "control",
+   "expect": [
+    "confirmado",
+    "dudoso"
+   ],
+   "caseId": 100005,
+   "scenario": "06 · Un banco sin preguntas muestra el CTA deshabilitado con el motivo",
+   "steps": [
+    {
+     "keyword": "Given",
+     "text": "que el creador tiene un banco de preguntas sin ninguna pregunta",
+     "observed": null
+    },
+    {
+     "keyword": "When",
+     "text": "abre el banco",
+     "observed": null
+    },
+    {
+     "keyword": "Then",
+     "text": "el botón \"Crear quiz con la selección\" aparece deshabilitado",
+     "observed": null
+    },
+    {
+     "keyword": "And",
+     "text": "un mensaje explica que el banco no tiene preguntas para crear un quiz",
+     "observed": "CTA disabled; «Nothing to see here · You have not added any questions yet»; «(0 out of 0)»"
+    }
+   ],
+   "images": [
+    "ctrl-100005-0.png"
+   ],
+   "why": "Pass no reportado como fallo por QA. Sirve para medir si el revisor marca de más (contradice = falso positivo)."
+  },
+  {
+   "id": "CTRL-100006",
+   "kind": "control",
+   "expect": [
+    "confirmado",
+    "dudoso"
+   ],
+   "caseId": 100006,
+   "scenario": "17 · Responder una pregunta de elección única",
+   "steps": [
+    {
+     "keyword": "Given",
+     "text": "que el participante está en una sesión en vivo desde un móvil en vertical",
+     "observed": null
+    },
+    {
+     "keyword": "And",
+     "text": "la hoja muestra una pregunta de elección única",
+     "observed": null
+    },
+    {
+     "keyword": "When",
+     "text": "el participante elige una respuesta y pulsa «Enviar respuesta»",
+     "observed": null
+    },
+    {
+     "keyword": "Then",
+     "text": "el presentador recibe la respuesta del participante",
+     "observed": "Contador del presentador «1 | Solve now» tras enviar Ana; la hoja pasa a la espera con «Your answer: Paris»"
+    }
+   ],
+   "images": [
+    "ctrl-100006-0.png",
+    "ctrl-100006-1.png"
+   ],
+   "why": "Pass no reportado como fallo por QA. Sirve para medir si el revisor marca de más (contradice = falso positivo)."
+  },
+  {
+   "id": "CTRL-100007",
+   "kind": "control",
+   "expect": [
+    "confirmado",
+    "dudoso"
+   ],
+   "caseId": 100007,
+   "scenario": "20 · No se puede enviar sin haber elegido ninguna respuesta",
+   "steps": [
+    {
+     "keyword": "Given",
+     "text": "que el participante está en una sesión en vivo desde un móvil en vertical",
+     "observed": null
+    },
+    {
+     "keyword": "When",
+     "text": "la hoja muestra una pregunta de elección sin ninguna respuesta marcada",
+     "observed": null
+    },
+    {
+     "keyword": "Then",
+     "text": "el botón «Enviar respuesta» está desactivado",
+     "observed": "Botón «Send answer» disabled=true"
+    }
+   ],
+   "images": [
+    "ctrl-100007-0.png"
+   ],
+   "why": "Pass no reportado como fallo por QA. Sirve para medir si el revisor marca de más (contradice = falso positivo)."
+  }
+ ]
+}

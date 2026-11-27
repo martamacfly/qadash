@@ -1,0 +1,52 @@
+[
+ {
+  "name": "ok",
+  "expectExit": 0,
+  "expectMessage": "Todo cuadra"
+ },
+ {
+  "name": "falta-escenario",
+  "expectExit": 1,
+  "expectMessage": "Sin resultado"
+ },
+ {
+  "name": "sin-plan",
+  "expectExit": 1,
+  "expectMessage": "Falta plan.json"
+ },
+ {
+  "name": "pass-sin-captura",
+  "expectExit": 1,
+  "expectMessage": "Pass sin ninguna captura"
+ },
+ {
+  "name": "then-sin-observed",
+  "expectExit": 1,
+  "expectMessage": "sin «observed»"
+ },
+ {
+  "name": "retest-sin-motivo",
+  "expectExit": 1,
+  "expectMessage": "retest sin motivo"
+ },
+ {
+  "name": "estado-pendiente",
+  "expectExit": 1,
+  "expectMessage": "Estado no final"
+ },
+ {
+  "name": "pass-sin-revision",
+  "expectExit": 1,
+  "expectMessage": "sin revisión independiente"
+ },
+ {
+  "name": "observed-copia",
+  "expectExit": 0,
+  "expectMessage": "casi igual al step"
+ },
+ {
+  "name": "captura-inexistente",
+  "expectExit": 1,
+  "expectMessage": "no existe en disco"
+ }
+]

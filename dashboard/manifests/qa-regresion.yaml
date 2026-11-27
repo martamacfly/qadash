@@ -1,0 +1,55 @@
+# Manifiesto de dashboard para la skill qa-regresion (pack de regresión de una sección de TestRail).
+# La skill deduce el tipo de regresión (focalizada si hay PR/rama con cambios, general si no), el
+# código y los metadatos; actualiza los casos desactualizados y crea siempre el Run con todos los
+# casos de la sección. Solo pregunta la sección si no se le da aquí.
+
+skill: qa-regresion
+title: Pack de regresión
+runTitle: "qa-regresion · {{area}} · S{{section}}"
+
+inputs:
+  - id: area
+    label: App, feature o sección
+    type: text
+    required: true
+    placeholder: "p. ej. Panel, nuevo editor, preguntas + tracking + Play"
+
+  - id: section
+    label: ID de la sección de TestRail
+    type: text
+    placeholder: "p. ej. 123456 (parámetro section_id en la URL de la sección)"
+    help: La sección tiene que existir ya; la skill nunca crea secciones. Si lo dejas vacío, te lo pide al principio.
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 3
+    placeholder: "p. ej. tras la PR #1234, antes del release, sin Run, el código está en apps/panel/…"
+
+prompt: |
+  /qa-regresion
+  App, feature o sección: {{area}}
+  Sección de TestRail: {{section}} (ID confirmado por mí: úsalo sin volver a preguntar y sin llamar a getSections)
+  Notas: {{notes}}
+
+  Si tienes que preguntarme algo (la sección si falta, un empate real entre módulos, varias secciones), hazlo con AskUserQuestion cuando haya opciones cerradas.
+
+phases:
+  - title: Alcance
+    match: ["FASE 0"]
+  - title: Inventario
+    match: ["FASE 1", "mcp__testrail__getCases"]
+  - title: Código
+    match: ["FASE 2", "git (diff|log)"]
+  - title: Huecos
+    match: ["FASE 3"]
+  - title: Gherkin
+    match: ["FASE 4"]
+  - title: Escritura
+    match: ["FASE 5", "^Write\\b.*\\.feature"]
+  - title: TestRail
+    match: ["FASE 6", "mcp__testrail__(addCase|updateCase)"]
+  - title: Run
+    match: ["FASE 7", "mcp__testrail__add(Run|Plan)"]
+  - title: Cierre
+    match: ["FASE 8"]

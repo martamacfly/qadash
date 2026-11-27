@@ -1,0 +1,55 @@
+# Manifiesto de dashboard para la skill ready-for-qa: de una tarea de ClickUp a tarea QA + tests en
+# TestRail + pestañas de Chrome. La skill lo deduce casi todo (equipo por la carpeta de ClickUp,
+# PR, ED, diseño, Role ALL, proyecto 8) y solo pregunta el ID de sección si no se lo das aquí.
+# Si algo de lo deducido está mal, se corrige en «Notas para Claude».
+
+skill: ready-for-qa
+title: Ready for QA
+runTitle: "ready-for-qa · {{source}}"
+
+inputs:
+  - id: source
+    label: Tarea de ClickUp
+    type: text
+    required: true
+    placeholder: "https://app.clickup.com/t/… o TASK-123"
+    help: Se leen la tarea, sus subtareas y comentarios para sacar HU, PR, ED, diseño y equipo.
+
+  - id: section
+    label: ID de la sección de TestRail
+    type: text
+    placeholder: "p. ej. 123456 (parámetro section_id en la URL de la sección)"
+    help: Con esto la skill corre sola hasta el final. Si lo dejas vacío, te lo pide al principio. La sección tiene que existir ya.
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 3
+    placeholder: "p. ej. el equipo es UX Editor, el ED es https://…, prevalece el diseño, no abras pestañas…"
+
+prompt: |
+  /ready-for-qa {{source}}
+  Sección de TestRail (ID dado por mí, úsala sin preguntar): {{section}}
+  Notas: {{notes}}
+
+  Si tienes que preguntarme algo (la sección si no está, el equipo si no se puede deducir, una contradicción entre fuentes, un posible duplicado), hazlo con AskUserQuestion cuando haya opciones cerradas. No me preguntes por automatizar con qa-auto.
+
+# Las fases solo avanzan: una herramienta que se use en varios pasos (p. ej. clickup_update_task)
+# no sirve como marca, porque haría saltar la barra antes de tiempo.
+phases:
+  - title: Leer tarea
+    match: ["mcp__clickup__clickup_get_task"]
+  - title: Ficha
+    match: ["Equipo:.*carpeta", "proyecto 8", "ID de sección"]
+  - title: Tarea QA
+    match: ["\"skill\":\"create-task-qa\"", "QA Manual:", "mcp__clickup__clickup_create_task"]
+  - title: Tests
+    match: ["\"skill\":\"qa\"", "FASE 4(?![.\\d])"]
+  - title: TestRail
+    match: ["FASE 6", "mcp__testrail__addCase"]
+  - title: Enlace
+    match: ["suites/view/\\d+&group_id="]
+  - title: Pestañas
+    match: ["tabs_context_mcp", "tabs_create_mcp", "open -na \"Google Chrome\""]
+  - title: Resumen
+    match: ["Pestañas abiertas", "QA arrancado"]

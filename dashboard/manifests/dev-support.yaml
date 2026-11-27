@@ -1,0 +1,44 @@
+# Manifiesto de dashboard para la skill dev-support (Slack #dev-support → Airtable).
+# La skill escribe directamente las filas claras y solo pregunta por las dudosas (Tipo con «?» u
+# Origen nuevo): se contesta en el chat con «OK» o correcciones («2 → Limitación», «quita 3»).
+
+skill: dev-support
+title: dev-support a Airtable
+runTitle: "dev-support · desde {{from}}{{fromLabel}}"
+
+inputs:
+  - id: from
+    label: Desde
+    type: text
+    placeholder: "p. ej. 20/10/2026 o «desde el lunes»"
+    help: Vacío = desde el último registro de Airtable (se deduplica por link).
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 3
+    placeholder: "p. ej. el hilo de ayer sobre Textos es una limitación conocida…"
+
+prompt: |
+  /dev-support
+  Punto de partida: {{from}}
+  Notas: {{notes}}
+
+  Si hay filas dudosas, enséñamelas, termina el turno y espera mi respuesta en el chat: «OK» o correcciones.
+
+derived:
+  fromLabel:
+    when: { from: "" }
+    value: último registro
+
+phases:
+  - title: Catálogos
+    match: ["api\\.airtable\\.com"]
+  - title: Slack
+    match: ["mcp__claude_ai_Slack__slack_read"]
+  - title: Clasificar
+    match: ["git log", "clickup_filter_tasks", "mcp__testrail"]
+  - title: Airtable
+    match: ["-X POST", "\"typecast\""]
+  - title: Dudas
+    match: ["\\bConf\\.", "dudosas"]

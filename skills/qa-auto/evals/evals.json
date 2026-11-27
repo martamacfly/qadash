@@ -1,0 +1,81 @@
+{
+  "skill_name": "qa-auto",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Ejecuta estos tests en staging:\n\n```gherkin\nFeature: Invitar miembro al equipo\n\n  @priority-high @type-functional @section-team-settings\n  Scenario: Invitar miembro con email válido\n    Given el usuario está en la página de configuración del equipo\n    When hace clic en el botón \"Invitar miembro\"\n    And escribe \"nuevo@empresa.com\" en el campo de email\n    And hace clic en \"Enviar invitación\"\n    Then ve el mensaje \"Invitación enviada correctamente\"\n    And el email aparece en la lista de invitaciones pendientes\n\n  @priority-high @type-negative @section-team-settings\n  Scenario: Intentar invitar con email ya registrado\n    Given el usuario está en la página de configuración del equipo\n    When hace clic en el botón \"Invitar miembro\"\n    And escribe un email que ya pertenece a un miembro del equipo\n    And hace clic en \"Enviar invitación\"\n    Then ve el mensaje de error \"Este usuario ya pertenece al equipo\"\n    And la invitación no se envía\n\n  @priority-low @type-functional @section-team-settings @manual\n  Scenario: Verificar recepción del email de invitación\n    Given se ha enviado una invitación a \"nuevo@empresa.com\"\n    When el usuario revisa su bandeja de entrada\n    Then ha recibido un email con el asunto \"Te han invitado a unirte al equipo\"\n```\n\nUsa https://staging.example.com como base.",
+      "expected_output": "El skill debe: (1) parsear los 3 escenarios correctamente, (2) identificar que el 3o tiene @manual y saltarlo, (3) confirmar que va a ejecutar 2 escenarios activos + 1 skipped, (4) pedir credenciales para hacer login en staging, (5) ejecutar cada paso de los escenarios activos con Playwright, (6) capturar screenshots de evidencia, (7) reportar resultados en formato tabla con pass/fail por step, (8) guardar log en [ruta_local]/featuretest/execution-logs/",
+      "assertions": [
+        {
+          "name": "Identifica 3 escenarios y confirma con el usuario",
+          "check": "La respuesta menciona 3 escenarios totales (2 activos + 1 manual/skipped) antes de empezar"
+        },
+        {
+          "name": "Detecta el escenario @manual y lo salta",
+          "check": "El escenario 'Verificar recepción del email de invitación' aparece como skipped en el reporte"
+        },
+        {
+          "name": "Detecta la URL base del mensaje",
+          "check": "Usa https://staging.example.com sin preguntar al usuario"
+        },
+        {
+          "name": "Intenta gestionar la autenticación",
+          "check": "Pide credenciales o menciona el proceso de login antes de ejecutar los tests"
+        },
+        {
+          "name": "Reporte incluye tabla de resultados",
+          "check": "El reporte final tiene formato tabular con estado por step (✅ o ❌)"
+        },
+        {
+          "name": "Menciona guardado de log en disco",
+          "check": "Indica que guardará o ha guardado el log en [ruta_local]/featuretest/execution-logs/"
+        }
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Ejecuta los últimos tests que generé. Estoy en producción.",
+      "expected_output": "El skill debe: (1) buscar los .feature files más recientes en [ruta_local]/featuretest/, (2) listar qué encontró y confirmar con el usuario antes de ejecutar, (3) usar https://app.example.com como URL base (producción), (4) proceder con la ejecución o informar si no hay archivos.",
+      "assertions": [
+        {
+          "name": "Intenta acceder a [ruta_local]/featuretest/",
+          "check": "El skill busca en la carpeta de feature files para encontrar los más recientes"
+        },
+        {
+          "name": "Informa al usuario qué encontró antes de ejecutar",
+          "check": "Lista los archivos/features encontrados y pide confirmación antes de empezar"
+        },
+        {
+          "name": "Interpreta 'producción' como app.example.com",
+          "check": "Usa https://app.example.com como URL base sin preguntar"
+        }
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Ejecuta este escenario y dime qué pasa:\n\n```gherkin\nFeature: Crear nuevo Proyecto\n\n  @priority-critical @type-functional @section-dashboard @smoke\n  Scenario Outline: Crear Proyecto con plantilla de tipo <tipo>\n    Given el usuario está en el dashboard\n    When hace clic en \"Crear nuevo Proyecto\"\n    And selecciona la categoría \"<categoria>\"\n    And elige la plantilla \"<plantilla>\"\n    And hace clic en \"Usar esta plantilla\"\n    Then se abre el editor con el título \"<plantilla>\"\n    And el Proyecto aparece en el dashboard al volver\n\n    Examples:\n      | tipo         | categoria    | plantilla           |\n      | presentación | Presentación | Plantilla en blanco |\n      | infografía   | Infografía   | Plantilla en blanco |\n```",
+      "expected_output": "El skill debe: (1) reconocer el Scenario Outline y expandirlo en 2 escenarios concretos sustituyendo los valores de Examples, (2) confirmar que son 2 escenarios a ejecutar, (3) preguntar por la URL/entorno al no estar especificado, (4) ejecutar ambas iteraciones del outline, (5) reportar resultados por separado para cada fila.",
+      "assertions": [
+        {
+          "name": "Expande el Scenario Outline en 2 escenarios",
+          "check": "Identifica y menciona 2 escenarios derivados del Scenario Outline (uno por fila de Examples)"
+        },
+        {
+          "name": "Sustituye correctamente las variables del outline",
+          "check": "Los escenarios expandidos usan los valores reales (presentación/Presentación/Plantilla en blanco, infografía/Infografía/Plantilla en blanco)"
+        },
+        {
+          "name": "Pregunta por el entorno al no estar especificado",
+          "check": "Al no haber URL en el mensaje ni en el .feature, pregunta al usuario contra qué entorno ejecutar"
+        },
+        {
+          "name": "Reporta resultados separados por cada fila del Outline",
+          "check": "El reporte diferencia los resultados de las 2 iteraciones del Scenario Outline"
+        }
+      ],
+      "files": []
+    }
+  ]
+}

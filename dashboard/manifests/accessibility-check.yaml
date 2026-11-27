@@ -1,0 +1,53 @@
+# Manifiesto de dashboard para la skill accessibility-check (auditoría WCAG 2.2 AA).
+# La skill busca sola cómo llegar a la feature, audita todos los estados que encuentre, saca la URL
+# del mensaje, de la tarea QA o de la PR, y publica siempre el informe como artefacto.
+# Vistazo rápido, cuenta o plan concretos se piden en «Notas para Claude».
+
+skill: accessibility-check
+title: Auditoría de accesibilidad
+runTitle: "accessibility-check · {{target}}"
+
+inputs:
+  - id: target
+    label: Qué audito
+    type: text
+    required: true
+    placeholder: "p. ej. el modal de compartir, la pantalla de crear un proyecto, el panel de invitaciones"
+
+  - id: url
+    label: URL del entorno
+    type: url
+    placeholder: "https://mi-pr-123.preview.example.com · vacío = producción"
+    help: Opcional. Si la dejas vacía se audita producción, salvo que en las notas haya una tarea QA o una PR con su ED.
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 3
+    placeholder: "p. ej. vistazo rápido, con la cuenta Free, tarea TASK-123, céntrate en el teclado…"
+
+prompt: |
+  /accessibility-check
+  Qué auditar: {{target}}
+  Entorno: {{url}}
+  Entorno: {{prodDefault}}
+  Notas: {{notes}}
+
+derived:
+  prodDefault:
+    when: { url: "" }
+    value: "producción ({{config.productionUrl}}), salvo que las notas den una tarea QA o una PR con su ED"
+
+phases:
+  - title: Alcance
+    match: ["FASE 0"]
+  - title: Entorno
+    match: ["FASE 1"]
+  - title: Login
+    match: ["FASE 2", "qa-login", "storage-state"]
+  - title: axe-core
+    match: ["FASE 3", "axe"]
+  - title: Teclado y foco
+    match: ["FASE 4", "browser_press_key"]
+  - title: Informe
+    match: ["FASE [56]", "♿"]

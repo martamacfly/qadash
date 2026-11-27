@@ -1,0 +1,91 @@
+# Manifiesto de dashboard para la skill qa (requisitos + diseño → test cases BDD → TestRail).
+# La skill deduce los metadatos (proyecto 8, LT por el equipo de la tarea, Role ALL, sin Labels en
+# el proyecto 8), escribe los .feature sin pedir aprobación e importa a la sección que le des.
+# Si no das sección, la pide una sola vez al final (o «no» para no importar).
+
+skill: qa
+title: Generar test cases
+
+# Al menos una fuente.
+requireOneOf: [clickup, requirements, docs]
+
+inputs:
+  - id: clickup
+    label: Tarea de ClickUp
+    type: text
+    placeholder: https://app.clickup.com/t/… o ID
+    help: Claude recorre también sus subtareas y comentarios; de su carpeta sale el equipo (LT) y es la ClickUp URL de los casos.
+
+  - id: requirements
+    label: Requisitos, brief, User Stories o criterios
+    type: textarea
+    rows: 8
+    placeholder: Pega aquí el PRD, las US, los criterios de aceptación o escenarios sueltos…
+
+  - id: docs
+    label: Diseños y otras fuentes
+    type: textarea
+    rows: 2
+    placeholder: "Figma, Claude Design, documentos, PDF, capturas o HTML (uno por línea)"
+
+  - id: importMode
+    label: Importar a TestRail
+    type: radio
+    required: true
+    default: si
+    options:
+      - { value: si, label: "Sí, importar" }
+      - { value: no, label: No importar }
+
+  - id: section
+    label: ID de la sección de TestRail
+    type: text
+    placeholder: "p. ej. 123456 (parámetro section_id en la URL de la sección)"
+    help: La sección tiene que existir ya; la skill nunca crea secciones. Si lo dejas vacío, te lo pide al final.
+    showIf: { importMode: si }
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 3
+    placeholder: "p. ej. Role EDU, proyecto 5, prevalece el diseño, céntrate en el bloque B…"
+
+prompt: |
+  /qa
+  Tarea de ClickUp: {{clickup}}
+  Requisitos: {{requirements}}
+  Otras fuentes: {{docs}}
+  Notas: {{notes}}
+
+  TestRail (lo que no aparece, dedúcelo como dice la FASE 3):
+  - Importar a TestRail: {{importNo}}
+  - Sección de TestRail (ID dado por mí, úsala sin preguntar): {{section}}
+
+  Si tienes que preguntarme algo (la sección si falta, una contradicción entre fuentes) o qué hacer con la auditoría de la FASE 7, hazlo con AskUserQuestion cuando haya opciones cerradas.
+
+derived:
+  importNo:
+    when: { importMode: no }
+    value: "no; tras escribir los .feature pasa directamente a la FASE 7"
+
+phases:
+  - title: Inputs
+    match: ["FASE 0", "mcp__clickup__clickup_get_task", "mcp__figma__"]
+  - title: Gaps
+    match: ["FASE 1(?![.\\d])"]
+  - title: Lectura en frío
+    match: ["FASE 1\\.5", "qa-revisor", "fuente\\.md"]
+  - title: User Stories
+    match: ["FASE 2", "US-1\\b"]
+  - title: Metadatos
+    match: ["FASE 3"]
+  - title: Gherkin
+    match: ["FASE 4(?![.\\d])"]
+  - title: Revisión
+    match: ["FASE 4\\.[67]"]
+  - title: Escritura
+    match: ["FASE 5", "^Write\\b.*\\.feature"]
+  - title: TestRail
+    match: ["FASE 6", "mcp__testrail__addCase"]
+  - title: Auditoría
+    match: ["FASE 7", "Auditoría final"]

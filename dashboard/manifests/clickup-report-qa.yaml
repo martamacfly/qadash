@@ -1,0 +1,43 @@
+# Manifiesto de dashboard para la skill clickup-report-qa (informe visual del release).
+# La skill usa el sprint en curso y, como fecha de inicio de los datos, la del inicio de ese sprint.
+
+skill: clickup-report-qa
+title: Informe del release
+# Al dar el informe, la ejecución termina sola (no queda en «Te toca»).
+finishOnTurnEnd: true
+runTitle: "clickup-report-qa · desde {{from}}{{fromLabel}}"
+
+inputs:
+  - id: from
+    label: Datos desde
+    type: text
+    placeholder: "p. ej. 12/10/2026, «desde el lunes»"
+    help: Vacío = desde el inicio del sprint en curso.
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 3
+    placeholder: "p. ej. hasta el 25/10, del Sprint 21, compara con el release anterior…"
+
+prompt: |
+  /clickup-report-qa
+  Fecha desde la que quiero los datos: {{from}}
+  Notas: {{notes}}
+
+derived:
+  fromLabel:
+    when: { from: "" }
+    value: inicio del sprint
+
+phases:
+  - title: Release
+    match: ["clickup_get_workspace_hierarchy", "clickup_list_document_pages", "pokeapi", "fetch_pokemon"]
+  - title: Dashboard
+    match: ["mcp__claude-in-chrome", "/dashboards/"]
+  - title: Tickets
+    match: ["clickup_filter_tasks", "clickup_search"]
+  - title: dev-support
+    match: ["fetch_devsupport"]
+  - title: Informe
+    match: ["build_report", "report\\.json"]

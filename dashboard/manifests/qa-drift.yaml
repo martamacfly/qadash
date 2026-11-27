@@ -1,0 +1,45 @@
+# Manifiesto de dashboard para la skill qa-drift (¿siguen valiendo los casos de una sección de TestRail?).
+# Compara cada caso con las decisiones de ClickUp, origin/master y los diseños; actualiza los
+# desfasados, lista obsoletos y posibles bugs sin borrar nada. Solo pregunta la sección si falta.
+
+skill: qa-drift
+title: Casos desfasados
+runTitle: "qa-drift · S{{section}} {{task}}"
+
+inputs:
+  - id: section
+    label: ID de la sección de TestRail
+    type: text
+    required: true
+    placeholder: "p. ej. 123456 (parámetro section_id en la URL de la sección)"
+    help: Incluye sus subsecciones.
+
+  - id: task
+    label: Tarea de ClickUp
+    type: text
+    placeholder: "TASK-123 o URL"
+    help: Opcional. Si la dejas vacía, la saca de los casos o de la descripción de la sección.
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 3
+    placeholder: "p. ej. los corner cases cambiaron el 20-10, mira solo la subsección de Play, el código está en apps/play/…"
+
+prompt: |
+  /qa-drift
+  Sección de TestRail: {{section}} (ID confirmado por mí: úsalo sin volver a preguntar y sin llamar a getSections)
+  Tarea de ClickUp: {{task}}
+  Notas: {{notes}}
+
+finishOnTurnEnd: true
+
+phases:
+  - title: Casos y fuentes
+    match: ["getCases", "getSection", "clickup_get_task", "git fetch", "git show"]
+  - title: Revisión
+    match: ["qa-revisor", "Agent"]
+  - title: Actualización
+    match: ["updateCase"]
+  - title: Informe
+    match: ["DRIFT\\.md"]

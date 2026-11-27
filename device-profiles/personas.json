@@ -1,0 +1,112 @@
+{
+  "_info": "Perfiles de dispositivo para qa-auto y dogfood («en móviles»). 'label' es el texto de la casilla en QAdash. Cada uno es una persona con su móvil configurado: los abre qa-lib/personas.js. 'device' es un nombre de Playwright (devices), 'engine' webkit≈Safari iOS / chromium≈Chrome Android. 'textZoom' escala lo que va en rem/em (lo que va en px fijos no cambia). 'network': normal | slow (≈3G lento) | flaky (se corta unos segundos de vez en cuando). 'role': participant = alumno anónimo en Play/Live, owner/editor = cuenta de qa-users.json.",
+  "default": [
+    "alumno-iphone-se",
+    "alumna-android-letra-grande",
+    "docente-ipad",
+    "alumno-red-lenta-oscuro"
+  ],
+  "personas": [
+    {
+      "id": "alumno-iphone-se",
+      "label": "Alumno · iPhone SE",
+      "profile": "Alumno de 12 años con el iPhone SE heredado de su hermana. Pantalla pequeña, toca rápido y no lee los textos.",
+      "goal": "Entrar en la actividad con el código o el enlace, responder todas las preguntas y ver su resultado.",
+      "role": "participant",
+      "device": "iPhone SE",
+      "engine": "webkit",
+      "locale": "es-ES",
+      "timezone": "Europe/Madrid",
+      "colorScheme": "light",
+      "textZoom": 1.0,
+      "network": "normal"
+    },
+    {
+      "id": "alumna-android-letra-grande",
+      "label": "Alumna · Android letra 200 %",
+      "profile": "Alumna con baja visión. Android con la letra al 200 % y contraste alto.",
+      "goal": "Leer cada pregunta y cada opción completa sin hacer zoom, y enviar sus respuestas.",
+      "role": "participant",
+      "device": "Pixel 7",
+      "engine": "chromium",
+      "locale": "es-ES",
+      "timezone": "Europe/Madrid",
+      "colorScheme": "light",
+      "textZoom": 2.0,
+      "forcedColors": "none",
+      "network": "normal"
+    },
+    {
+      "id": "docente-ipad",
+      "label": "Docente · iPad",
+      "profile": "Docente de primaria que prepara y lanza la clase desde el iPad del centro, en vertical.",
+      "goal": "Abrir su proyecto, presentarlo en directo o crear la actividad y seguir el progreso de la clase.",
+      "role": "owner",
+      "device": "iPad (gen 7)",
+      "engine": "webkit",
+      "locale": "es-ES",
+      "timezone": "Europe/Madrid",
+      "colorScheme": "light",
+      "textZoom": 1.0,
+      "network": "normal"
+    },
+    {
+      "id": "alumno-red-lenta-oscuro",
+      "label": "Alumno · red con cortes, oscuro",
+      "profile": "Estudiante en el autobús: Android antiguo, modo oscuro en todo y una conexión que va y viene.",
+      "goal": "Terminar la actividad en dos ratos, saliendo y volviendo, sin perder lo que ya respondió.",
+      "role": "participant",
+      "device": "Galaxy S9+",
+      "engine": "chromium",
+      "locale": "es-ES",
+      "timezone": "Europe/Madrid",
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "textZoom": 1.0,
+      "network": "flaky"
+    },
+    {
+      "id": "lehrer-iphone-aleman",
+      "label": "Profesor · iPhone en alemán",
+      "profile": "Profesor alemán con un iPhone 15. El alemán alarga los textos: es el que destapa botones cortados y textos que no caben.",
+      "goal": "Hacer la tarea principal entera en alemán y comprobar que no queda nada en inglés ni cortado.",
+      "role": "owner",
+      "device": "iPhone 15",
+      "engine": "webkit",
+      "locale": "de-DE",
+      "timezone": "Europe/Berlin",
+      "colorScheme": "light",
+      "textZoom": 1.0,
+      "network": "normal"
+    },
+    {
+      "id": "alumna-tablet-horizontal",
+      "label": "Alumna · tablet horizontal",
+      "profile": "Alumna con la tablet Android del colegio en horizontal y sin teclado físico.",
+      "goal": "Hacer la actividad y comprobar si el diseño aprovecha la pantalla y el teclado no tapa los campos.",
+      "role": "participant",
+      "device": "Galaxy Tab S9 landscape",
+      "engine": "chromium",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "colorScheme": "light",
+      "textZoom": 1.0,
+      "network": "normal"
+    },
+    {
+      "id": "alumno-sin-animaciones",
+      "label": "Alumno · reducir movimiento, letra 130 %",
+      "profile": "Alumno con mareo por movimiento: tiene activado «reducir movimiento» y la letra al 130 %.",
+      "goal": "Hacer la actividad entera; las transiciones y animaciones no deben bloquearle ni esconderle nada.",
+      "role": "participant",
+      "device": "iPhone 14",
+      "engine": "webkit",
+      "locale": "es-ES",
+      "timezone": "Europe/Madrid",
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "textZoom": 1.3,
+      "network": "normal"
+    }
+  ]
+}

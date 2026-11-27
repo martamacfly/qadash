@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="QAdash">
+  <!-- QAdash: una lupa que ha cazado un bug. Colores de qa-artefact (fondo morado grisáceo + acento teal). -->
+  <defs>
+    <linearGradient id="qd-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#453f55"/>
+      <stop offset="1" stop-color="#2a2733"/>
+    </linearGradient>
+    <linearGradient id="qd-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9fd0c5"/>
+      <stop offset="1" stop-color="#4f9a8d"/>
+    </linearGradient>
+    <radialGradient id="qd-glass" cx=".38" cy=".34" r=".75">
+      <stop offset="0" stop-color="#74b3a8" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#74b3a8" stop-opacity=".08"/>
+    </radialGradient>
+    <clipPath id="qd-lens"><circle cx="27" cy="27" r="14.5"/></clipPath>
+  </defs>
+
+  <rect width="64" height="64" rx="15" fill="url(#qd-bg)"/>
+
+  <!-- mango -->
+  <path d="M38.5 38.5L52 52" stroke="#2a2733" stroke-width="10" stroke-linecap="round"/>
+  <path d="M38.5 38.5L52 52" stroke="url(#qd-ring)" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- cristal -->
+  <circle cx="27" cy="27" r="14.5" fill="url(#qd-glass)"/>
+
+  <!-- bug dentro de la lupa -->
+  <g clip-path="url(#qd-lens)">
+    <g stroke="#ece9f2" stroke-width="1.8" stroke-linecap="round" fill="none">
+      <!-- patas -->
+      <path d="M21.5 25.5l-4-2"/><path d="M21 29.5h-4.5"/><path d="M21.5 33.5l-4 2.5"/>
+      <path d="M32.5 25.5l4-2"/><path d="M33 29.5h4.5"/><path d="M32.5 33.5l4 2.5"/>
+      <!-- antenas -->
+      <path d="M25 19.5l-2.5-3.5"/><path d="M29 19.5l2.5-3.5"/>
+    </g>
+    <!-- cabeza y cuerpo -->
+    <circle cx="27" cy="21.5" r="3" fill="#ece9f2"/>
+    <ellipse cx="27" cy="29.5" rx="6" ry="7.5" fill="#e8776a"/>
+    <path d="M27 22.5v14.5" stroke="#2a2733" stroke-width="1.4"/>
+    <circle cx="24.4" cy="28" r="1.2" fill="#2a2733"/>
+    <circle cx="29.6" cy="31.5" r="1.2" fill="#2a2733"/>
+  </g>
+
+  <!-- aro de la lupa -->
+  <circle cx="27" cy="27" r="14.5" fill="none" stroke="url(#qd-ring)" stroke-width="4.5"/>
+  <!-- brillo -->
+  <path d="M18.5 20.5a10.5 10.5 0 0 1 6-4.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- check: bug encontrado -->
+  <circle cx="49" cy="15" r="8.5" fill="#8fc088" stroke="#2a2733" stroke-width="2.5"/>
+  <path d="M45.2 15.2l2.6 2.6 5-5.2" fill="none" stroke="#1d2a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

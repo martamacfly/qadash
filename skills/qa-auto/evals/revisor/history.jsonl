@@ -1,0 +1,2 @@
+{"run": "2026-11-26 línea base (qa-revisor v1, describe primero)", "detected": 3, "ideal": 3, "falseOk": 3, "controlsOk": 4, "controls": 4, "falsePositives": 0, "missing": 0, "escaped": 0}
+{"run": "2026-11-26 v2 (mirar defectos visibles aunque el Then no los pida)", "detected": 3, "ideal": 2, "falseOk": 3, "controlsOk": 4, "controls": 4, "falsePositives": 0, "missing": 0, "escaped": 0}

@@ -1,0 +1,165 @@
+{
+ "run": "2026-11-26 v2 (clickup-task-creator acotada; lotes 2-3 repetidos)",
+ "answers": {
+  "1": {
+   "skill": "qa",
+   "duda": "ready-for-qa"
+  },
+  "2": {
+   "skill": "qa",
+   "duda": "pm-user-stories"
+  },
+  "3": {
+   "skill": "qa-code",
+   "duda": ""
+  },
+  "4": {
+   "skill": "qa-code",
+   "duda": ""
+  },
+  "5": {
+   "skill": "qa-regresion",
+   "duda": ""
+  },
+  "6": {
+   "skill": "qa-regresion",
+   "duda": "qa-code"
+  },
+  "7": {
+   "skill": "qa-drift",
+   "duda": ""
+  },
+  "8": {
+   "skill": "qa-drift",
+   "duda": ""
+  },
+  "9": {
+   "skill": "qa-analitico",
+   "duda": ""
+  },
+  "10": {
+   "skill": "ready-for-qa",
+   "duda": ""
+  },
+  "11": {
+   "skill": "qa-auto",
+   "duda": ""
+  },
+  "12": {
+   "skill": "qa-auto",
+   "duda": ""
+  },
+  "13": {
+   "skill": "dogfood",
+   "duda": ""
+  },
+  "14": {
+   "skill": "dogfood",
+   "duda": ""
+  },
+  "15": {
+   "skill": "accessibility-check",
+   "duda": ""
+  },
+  "16": {
+   "skill": "performance-check",
+   "duda": ""
+  },
+  "17": {
+   "skill": "qa-auto",
+   "duda": ""
+  },
+  "18": {
+   "skill": "bug-clickup-finder",
+   "duda": ""
+  },
+  "19": {
+   "skill": "bug-clickup-finder",
+   "duda": ""
+  },
+  "20": {
+   "skill": "report-bug",
+   "duda": "diagnose"
+  },
+  "21": {
+   "skill": "report-bug",
+   "duda": "bug-clickup-finder"
+  },
+  "22": {
+   "skill": "fix-bug",
+   "duda": ""
+  },
+  "23": {
+   "skill": "fix-bug",
+   "duda": "diagnose"
+  },
+  "24": {
+   "skill": "create-task-qa",
+   "duda": "ready-for-qa"
+  },
+  "25": {
+   "skill": "clickup-task-creator",
+   "duda": ""
+  },
+  "26": {
+   "skill": "clickup-task-creator",
+   "duda": "new-task"
+  },
+  "27": {
+   "skill": "clickup-sprint-qa",
+   "duda": ""
+  },
+  "28": {
+   "skill": "clickup-report-qa",
+   "duda": ""
+  },
+  "29": {
+   "skill": "clickup-release-doc-qa",
+   "duda": ""
+  },
+  "30": {
+   "skill": "dev-support",
+   "duda": ""
+  },
+  "31": {
+   "skill": "clickup-report-qa",
+   "duda": ""
+  },
+  "32": {
+   "skill": "qa-artefact",
+   "duda": ""
+  },
+  "33": {
+   "skill": "pm-user-stories",
+   "duda": "qa-analitico"
+  },
+  "34": {
+   "skill": "ninguna",
+   "duda": ""
+  },
+  "35": {
+   "skill": "ninguna",
+   "duda": ""
+  },
+  "36": {
+   "skill": "ninguna",
+   "duda": ""
+  },
+  "37": {
+   "skill": "ninguna",
+   "duda": ""
+  },
+  "38": {
+   "skill": "commit",
+   "duda": ""
+  },
+  "39": {
+   "skill": "qa",
+   "duda": "pm-user-stories"
+  },
+  "40": {
+   "skill": "qa",
+   "duda": "qa-analitico"
+  }
+ }
+}

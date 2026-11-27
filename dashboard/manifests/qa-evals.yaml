@@ -1,0 +1,39 @@
+# Manifiesto de dashboard para la skill qa-evals (evaluaciones de las propias skills de QA).
+# Mide si un cambio en una skill la empeora: revisor de Pass, activación de skills y check_run.py.
+
+skill: qa-evals
+title: Evaluar las skills
+runTitle: "qa-evals · {{change}}"
+
+inputs:
+  - id: which
+    label: Qué evaluar
+    type: checkboxes
+    default: [revisor, activacion, check_run]
+    options:
+      - { value: revisor, label: "Revisor de Pass (7 agentes qa-revisor)" }
+      - { value: activacion, label: "Activación de skills (40 frases)" }
+      - { value: check_run, label: "Validador check_run.py (sin Claude)" }
+
+  - id: change
+    label: Qué ha cambiado
+    type: text
+    placeholder: "p. ej. tras acotar clickup-task-creator, nuevo modo HALLAZGO en qa-revisor"
+    help: Opcional. Sirve de etiqueta de la pasada en el historial.
+
+prompt: |
+  /qa-evals
+  Evaluaciones: {{which}}
+  Qué ha cambiado: {{change}}
+
+finishOnTurnEnd: true
+
+phases:
+  - title: Revisor
+    match: ["evals/revisor", "qa-revisor"]
+  - title: Activación
+    match: ["evals/activacion", "build\\.py", "prompt-\\d\\.md"]
+  - title: check_run
+    match: ["evals/check_run", "run\\.sh"]
+  - title: Resultado
+    match: ["grade\\.py", "history\\.jsonl"]

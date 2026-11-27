@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QAdash</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <script src="/vendor/marked.js"></script>
+  <script src="/vendor/purify.js"></script>
+</head>
+<body>
+  <!-- Barra de iconos: las tres partes de QAdash -->
+  <nav class="rail" aria-label="Secciones">
+    <a class="rail-logo" href="#/" title="Inicio" aria-label="QAdash, inicio" data-section="home">
+      <img src="/logo.svg" alt="" width="36" height="36" />
+    </a>
+    <a class="rail-btn" href="#/skills" data-section="skills" title="Skills: lanzar con su formulario">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18.2A1.8 1.8 0 0 0 6.1 21h11.8a1.8 1.8 0 0 0 1.5-2.8L14 9.5V3"/><path d="M7.5 15h9"/></svg>
+      <span>Skills</span>
+    </a>
+    <a class="rail-btn" href="#/ejecuciones" data-section="runs" title="Ejecuciones: lo que está en marcha y lo terminado">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg>
+      <span>Ejecuciones</span>
+      <b class="rail-badge" id="badge-runs" hidden></b>
+    </a>
+    <a class="rail-btn" href="#/informes" data-section="reports" title="Informes: lo que han generado las skills">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+      <span>Informes</span>
+    </a>
+    <a class="rail-btn" href="#/tareas" data-section="tasks" title="Tareas: lo que está pendiente de QA en ClickUp, por equipo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 3h6v3H9zM8 11l2 2 4-4M8 17h8"/></svg>
+      <span>Tareas</span>
+      <b class="rail-badge" id="badge-tasks" hidden></b>
+    </a>
+    <a class="rail-btn" href="#/estadisticas" data-section="stats" title="Estadísticas: bugs y tareas de QA por sprint">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-6M12 20V8M17 20v-9"/></svg>
+      <span>Estadísticas</span>
+    </a>
+    <div class="rail-spacer"></div>
+    <button class="rail-btn rail-search" id="open-palette" type="button" aria-label="Buscar en QAdash">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <span>Buscar</span>
+    </button>
+    <button class="rail-btn rail-theme" id="theme-toggle" title="Cambiar tema" aria-label="Cambiar tema">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
+  </nav>
+
+  <!-- Panel de la parte en la que estás -->
+  <aside class="sidebar" id="panel" aria-label="Panel"></aside>
+
+  <main id="main"></main>
+  <script src="/app.js"></script>
+</body>
+</html>

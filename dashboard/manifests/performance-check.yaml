@@ -1,0 +1,63 @@
+# Manifiesto de dashboard para la skill performance-check (Core Web Vitals + Lighthouse).
+# Por defecto mide la carga de la URL en desktop con 3 mediciones y publica el informe como
+# artefacto. Un flujo, mobile, una sola medición o una cuenta concreta se piden aquí o en las notas.
+
+skill: performance-check
+title: Rendimiento
+runTitle: "performance-check · {{url}}"
+
+inputs:
+  - id: url
+    label: URL
+    type: url
+    placeholder: https://mi-pr-123.preview.example.com/…
+    help: "Opcional. Vacía = producción, salvo que en las notas haya una tarea QA o una PR con su ED."
+
+  - id: flow
+    label: Qué mido, si no es solo la carga
+    type: textarea
+    rows: 2
+    placeholder: "p. ej. abrir un proyecto en el editor y medir hasta que se ve el lienzo"
+
+  - id: urlB
+    label: Comparar con
+    type: text
+    placeholder: "otra URL, o «producción»"
+    help: Opcional. Las etiquetas de cada entorno las pone Claude.
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 3
+    placeholder: "p. ej. también en mobile, vistazo rápido, con la cuenta Pro, tarea TASK-123…"
+
+prompt: |
+  /performance-check
+  URL: {{url}}
+  URL: {{prodDefault}}
+  Qué medir: {{flow}}
+  Comparar con: {{urlB}}
+  Notas: {{notes}}
+
+derived:
+  prodDefault:
+    when: { url: "" }
+    value: "producción ({{config.productionUrl}}), salvo que las notas den una tarea QA o una PR con su ED"
+
+phases:
+  - title: Alcance
+    match: ["FASE 0"]
+  - title: Entorno
+    match: ["FASE 1"]
+  - title: Setup
+    match: ["FASE 2", "mcp__chrome-devtools__(new_page|list_pages|emulate)"]
+  - title: Web Vitals
+    match: ["FASE 3", "performance_start_trace"]
+  - title: Lighthouse
+    match: ["FASE 4", "lighthouse_audit"]
+  - title: Red y consola
+    match: ["FASE 5", "list_network_requests"]
+  - title: Comparación
+    match: ["FASE 6"]
+  - title: Informe
+    match: ["FASE 7", "⚡"]

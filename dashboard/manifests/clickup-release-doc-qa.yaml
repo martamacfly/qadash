@@ -1,0 +1,74 @@
+# Manifiesto de dashboard para la skill clickup-release-doc-qa (página de Release del sprint).
+# La skill pregunta a quién avisar en Slack: aquí va en el formulario. La vista previa
+# se confirma con botones porque después crea la página, cierra tareas y publica en Slack.
+
+skill: clickup-release-doc-qa
+title: Página de release
+runTitle: "clickup-release-doc-qa · {{sprint}}{{sprintLabel}} · aviso a {{notify}}"
+
+inputs:
+  - id: notify
+    label: Aviso en #qa-team para
+    type: text
+    required: true
+    remember: true
+    placeholder: "p. ej. Nombre Apellido"
+
+  - id: sprint
+    label: Sprint
+    type: text
+    placeholder: "p. ej. Sprint 22"
+    help: Vacío = el sprint en curso (la skill se lanza en sus últimos días).
+
+  - id: reviewAsDone
+    label: Tareas en review, qa review o ready for deployment
+    type: radio
+    required: true
+    default: preguntar
+    options:
+      - { value: preguntar, label: Preguntarme en la vista previa }
+      - { value: si, label: Cuentan como DONE }
+      - { value: no, label: No cuentan }
+
+  - id: notes
+    label: Notas para Claude
+    type: textarea
+    rows: 3
+    placeholder: "p. ej. deja fuera TASK-123, la release anterior se hizo tarde…"
+
+prompt: |
+  /clickup-release-doc-qa
+  A quién notificar en Slack (ya contestado, no lo vuelvas a preguntar): {{notify}}
+  Sprint: {{sprint}}
+  Tareas en review, qa review o ready for deployment: {{reviewYes}}
+  Tareas en review, qa review o ready for deployment: {{reviewNo}}
+  Notas: {{notes}}
+
+  Cuando tengas la vista previa (fecha, título, Manual, WIP, tareas a cerrar y mensaje de Slack), pide el OK con AskUserQuestion (opciones «Adelante» y «Cambiar algo»). No escribas nada hasta que elija «Adelante».
+
+derived:
+  sprintLabel:
+    when: { sprint: "" }
+    value: sprint en curso
+  reviewYes:
+    when: { reviewAsDone: si }
+    value: "cuentan como DONE, no me lo preguntes."
+  reviewNo:
+    when: { reviewAsDone: no }
+    value: "no cuentan, no me lo preguntes."
+
+phases:
+  - title: Release
+    match: ["clickup_get_workspace_hierarchy", "clickup_list_document_pages", "pokeapi"]
+  - title: Tareas
+    match: ["clickup_filter_tasks"]
+  - title: Vista previa
+    match: ["^AskUserQuestion\\b"]
+  - title: Página
+    match: ["mcp__claude-in-chrome", "clickup_update_document_page", "task-mention"]
+  - title: Verificar
+    match: ["clickup_get_document_pages"]
+  - title: Cerrar DONE
+    match: ["clickup_execute_operator"]
+  - title: Slack
+    match: ["slack_send_message"]
