@@ -1,5 +1,5 @@
-# Manifiesto de dashboard para la skill clickup-sprint-qa (etiqueta Pokémon del sprint).
-# La skill calcula el sprint y el Pokémon, etiqueta directamente si las comprobaciones cuadran y
+# Manifiesto de dashboard para la skill clickup-sprint-qa (etiqueta de sprint).
+# La skill calcula el sprint y su etiqueta (según sprints.label del perfil), etiqueta directamente si las comprobaciones cuadran y
 # actualiza el filtro de la vista; solo para ante una anomalía (ancla desfasada, saltos de etiqueta).
 
 skill: clickup-sprint-qa
@@ -11,7 +11,7 @@ inputs:
     label: Sprint
     type: text
     placeholder: "p. ej. Sprint 22"
-    help: Vacío = el sprint en curso. El Pokémon sale solo (nº Pokédex = sprint + 105).
+    help: Vacío = el sprint en curso. La etiqueta sale sola, según `sprints.label` del perfil.
 
   - id: notes
     label: Notas para Claude
@@ -24,7 +24,7 @@ prompt: |
   Sprint: {{sprint}}
   Notas: {{notes}}
 
-  Si una comprobación no cuadra (ancla de la Pokédex, saltos de etiqueta, cambio de año), pregúntame con AskUserQuestion; si cuadra todo, aplica sin pedir OK.
+  Si una comprobación no cuadra (etiqueta esperada, saltos de etiqueta, cambio de año), pregúntame con AskUserQuestion; si cuadra todo, aplica sin pedir OK.
 
 derived:
   sprintLabel:

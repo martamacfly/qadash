@@ -51,7 +51,7 @@ function personalConfigFile() {
     .find((f) => fs.existsSync(f));
 }
 
-// `profile: example` → ../profiles/example/profile.yaml; una ruta (a la carpeta o al .yaml) se
+// `profile: mi-equipo` → ../profiles/mi-equipo/profile.yaml; una ruta (a la carpeta o al .yaml) se
 // resuelve desde la carpeta de la config personal.
 function resolveProfile(ref, baseDir) {
   if (!ref) return null;
@@ -59,7 +59,7 @@ function resolveProfile(ref, baseDir) {
   const looksLikePath = /[\\/]/.test(s) || s.startsWith('.') || /\.ya?ml$/i.test(s);
   const target = looksLikePath ? path.resolve(baseDir, s) : path.join(PROFILES_DIR, s);
   const file = /\.ya?ml$/i.test(target) ? target : path.join(target, 'profile.yaml');
-  return { name: looksLikePath ? path.basename(path.dirname(file)) : s, file };
+  return { name: looksLikePath ? path.basename(path.dirname(file)) : s, file, isPath: looksLikePath };
 }
 
 const PROFILE_KEYS = ['company', 'language', 'product', 'people', 'tools', 'qa', 'teams', 'environments', 'sprints', 'stats', 'release', 'support', 'dashboard', 'vars'];
@@ -139,6 +139,13 @@ function loadConfig() {
   let cfg = personal;
   const profile = resolveProfile(personal.profile, path.dirname(file));
   if (profile) {
+    // Primer arranque: un perfil por nombre que aún no existe se crea a partir de la plantilla vacía.
+    const template = path.join(PROFILES_DIR, 'plantilla', 'profile.yaml');
+    if (!fs.existsSync(profile.file) && !profile.isPath && fs.existsSync(template)) {
+      fs.mkdirSync(path.dirname(profile.file), { recursive: true });
+      fs.copyFileSync(template, profile.file);
+      console.log(`Perfil «${profile.name}» creado desde la plantilla vacía: rellénalo en Ajustes.`);
+    }
     if (!fs.existsSync(profile.file)) {
       console.error(`No encuentro el perfil «${personal.profile}» (${profile.file}). Mira profiles/README.md.`);
       process.exit(1);
@@ -2044,7 +2051,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(config.server.port, '127.0.0.1', () => {
-  console.log(`QAdash (${config.company ?? 'sin empresa'}) → http://localhost:${config.server.port}`);
+  console.log(`QAdash (${config.company || 'sin empresa'}) → http://localhost:${config.server.port}`);
   console.log(`Claude arranca en: ${config.claude.workdir}`);
   if (config.profileInfo) {
     console.log(`Perfil: ${config.profileInfo.name} (${config.profileInfo.file})`);

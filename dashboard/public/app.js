@@ -1027,8 +1027,8 @@ const CFG_FORMS = {
       { label: 'Etiquetas', path: ['qa', 'finished', 'tags'], type: 'list' },
       { label: 'Estados', path: ['qa', 'finished', 'statuses'], type: 'list' }] },
     { label: 'IDs de tarea', fields: [
-      { label: 'Formato (regex)', path: ['qa', 'taskId'], placeholder: 'ACME-\\d+' },
-      { label: 'Ejemplo', path: ['qa', 'taskIdExample'], placeholder: 'ACME-123' }] },
+      { label: 'Formato (regex)', path: ['qa', 'taskId'], placeholder: '[PREFIJO]-\\d+' },
+      { label: 'Ejemplo', path: ['qa', 'taskIdExample'], placeholder: '[PREFIJO]-123' }] },
     { label: 'Tarea de QA de cada desarrollo', fields: [
       { label: 'Lista (ID)', path: ['qa', 'qaTask', 'list', 'id'] }, { label: 'Lista (nombre)', path: ['qa', 'qaTask', 'list', 'name'] },
       { label: 'Título', path: ['qa', 'qaTask', 'title'], help: '{equipo} y {resumen} se rellenan solos' },
@@ -1220,7 +1220,7 @@ function renderConfigPage() {
   if (!c.profile) {
     return $('#main').replaceChildren(h('div', { class: 'page cfg' }, head, h('div', { class: 'notice' },
       h('strong', {}, 'No usas ningún perfil de equipo.'),
-      h('p', {}, 'Pon `profile: example` (o la ruta a tu perfil) en tu config personal y reinicia QAdash.'),
+      h('p', {}, 'Pon `profile: mi-equipo` (o la ruta a tu perfil) en tu config personal y reinicia QAdash: se crea vacío para rellenarlo aquí.'),
       h('code', {}, c.configFile ?? ''))));
   }
   const p = c.profile;

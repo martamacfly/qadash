@@ -1,0 +1,108 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Perfil de equipo · plantilla vacía
+#  Describe cómo trabaja tu equipo de QA. QAdash y las skills leen de aquí.
+#  `npm run setup` (o el primer arranque) copia esta plantilla a profiles/mi-equipo/,
+#  que no se sube al repo. Rellénala desde QAdash › Ajustes o editando el YAML.
+#  Mientras falte un valor, las skills te lo preguntan en vez de inventarlo.
+#  Formato y ejemplos: profiles/README.md
+# ─────────────────────────────────────────────────────────────────────────────
+
+company: ""                    # [empresa]
+language: es
+
+# ─── Producto ────────────────────────────────────────────────────────────────
+product:
+  name: ""                     # [producto]
+  noun: ""                     # lo que crea un usuario: [proyecto], [documento]…
+  repo:
+    github: ""                 # [organizacion]/[repo]
+    defaultBranch: ""          # main
+    apps: {}                   # carpeta de apps/ → etiqueta: { web: Web }
+  primaryDevice: ""            # desktop o mobile
+  playbooks: {}                # notas del producto por skill: { qaAuto: playbook-qa-auto.md }
+
+# ─── Personas ────────────────────────────────────────────────────────────────
+people:
+  me: { name: "", github: "", slack: "", team: "" }   # [tu_nombre], [tu_usuario_github]…
+  team: []                     # - { name: [compañero], github: [usuario], slack: [id] }
+
+# ─── Herramientas ────────────────────────────────────────────────────────────
+tools:
+  tracker:                     # gestor de tareas
+    adapter: ""                # clickup
+    mcp: ""                    # nombre en `claude mcp list`
+    workspaceId: ""
+    spaceId: ""
+    spaceName: ""
+    devProject: ""
+    taskUrl: ""                # https://app.clickup.com/t/[workspace]/{id}
+  testcases:                   # gestor de casos
+    adapter: ""                # testrail
+    mcp: ""
+    url: ""                    # https://[empresa].testrail.io
+    defaultProject: { id: null, name: "" }
+    bddTemplateId: null
+    priorities: {}             # { critical: 4, high: 3, medium: 2, low: 1 }
+    fields: {}                 # { scenario: [campo_bdd], team: [campo_equipo], taskUrl: [campo_url] }
+  design: { adapter: "", mcp: "" }
+  chat: { adapter: "", mcp: "", workspaceDomain: "" }
+  table: { adapter: "", tokenEnv: "" }
+  browser: { mcp: "" }
+  performance: { mcp: "" }
+
+# ─── Reglas de QA ────────────────────────────────────────────────────────────
+qa:
+  readyForQa: { tags: [], statuses: [] }
+  finished: { tags: [], statuses: [] }
+  taskId: ""                   # regex de tus IDs de tarea: [PREFIJO]-\d+
+  taskIdExample: ""
+  qaTask:
+    list: { id: "", name: "" }
+    title: ""                  # QA: {equipo} - {resumen}
+    tags: []
+    status: ""
+  bugs:
+    qa: { title: "", tags: [], previewTag: "", asSubtaskOf: devTask, status: "" }
+    production: { title: "", tags: [], status: "" }
+    priorities: []             # - { name: urgent, when: "..." }
+  bugTestData: ""
+
+# ─── Equipos ─────────────────────────────────────────────────────────────────
+teams: []                      # - { name: [equipo], folders: [], areas: [], tracker: { list: { id: "", name: "" } } }
+
+# ─── Entornos ────────────────────────────────────────────────────────────────
+environments:
+  production: []               # [app.tu-producto.com]
+  productionUrl: ""
+  staging: ""
+  preview: ""                  # patrón de los entornos por PR: pr-*.[dominio]
+  previewUrl: ""
+  credentialsEnv: { email: "", password: "" }   # nombres de variables de entorno, nunca valores
+
+# ─── Sprints y estadísticas ──────────────────────────────────────────────────
+sprints:
+  folder: ""
+  folderName: ""
+  name: ""                     # Sprint {n}
+  lengthDays: null
+  startsOn: ""
+  label: { scheme: none }      # none, number o pokemon
+  board: { viewId: "", name: "", url: "" }
+
+stats:
+  sprints: 6
+  bugTags: []
+  qaTasksList: ""
+
+# ─── Release y soporte (opcionales) ──────────────────────────────────────────
+release: {}
+support: {}
+
+# ─── Dashboard ───────────────────────────────────────────────────────────────
+dashboard:
+  readModel: haiku
+  hiddenSkills: []
+  categories: []               # - { name: [categoria], skills: [qa, report-bug] }
+  reports: []                  # - { label: exploratorio, skill: qa-exploratorio, dir: "{{config.reportsRoot}}/dogfood-reports" }
+
+vars: {}

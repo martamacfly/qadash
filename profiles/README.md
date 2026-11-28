@@ -6,7 +6,8 @@ llaman sus sprints. Así ni QAdash ni las skills llevan nada de ninguna empresa:
 
 | Fichero | Qué lleva | ¿Al repo? |
 |---|---|---|
-| `profiles/<nombre>/profile.yaml` | Cómo trabaja el equipo (este README) | Solo si no tiene datos internos |
+| `profiles/plantilla/profile.yaml` | La plantilla vacía de la que nace tu perfil | Sí (es la única) |
+| `profiles/<nombre>/profile.yaml` | Tu perfil: cómo trabaja tu equipo (este README) | No (git lo ignora) |
 | `dashboard/config/qadash.config.local.yaml` | Lo tuyo: rutas, puerto, modelo y qué perfil usas | No |
 | `~/.claude/CLAUDE.md` | La línea `[perfil_qa] = <ruta>/profile.yaml`, para que las skills encuentren el perfil | No |
 
@@ -14,29 +15,33 @@ llaman sus sprints. Así ni QAdash ni las skills llevan nada de ninguna empresa:
 `[perfil_qa]` y usa sus valores donde pone `perfil.<clave>` (p. ej. `perfil.qa.qaTask.list.id`). Si falta
 una clave que necesita, lo dice y pregunta; nunca la inventa. `npm run setup` te ofrece añadir la línea.
 
+En este README, lo que va entre corchetes (`[empresa]`, `[tu_nombre]`, `[dominio]`…) es un marcador: cámbialo
+por tu valor.
+
 ## Elegir un perfil
 
 En tu config personal:
 
 ```yaml
-profile: example                      # una carpeta de profiles/
-profile: ~/qa/perfil-acme             # o la ruta a la carpeta de tu perfil
-profile: ../../../perfiles/acme       # (las rutas relativas parten de dashboard/config/)
+profile: mi-equipo                    # una carpeta de profiles/ (si no existe, se crea vacía)
+profile: ~/qa/perfil-[equipo]         # o la ruta a la carpeta de un perfil tuyo
+profile: ../../../perfiles/[equipo]   # (las rutas relativas parten de dashboard/config/)
 ```
 
-`npm run setup` te lo pregunta. Al arrancar, QAdash dice qué perfil ha cargado y avisa de lo que no cuadra
+`npm run setup` te lo pregunta (por defecto, `mi-equipo`). Al arrancar, QAdash dice qué perfil ha cargado y avisa de lo que no cuadra
 (claves desconocidas, listas mal escritas, una regex rota, una carpeta en dos equipos…).
 
-**Si tu perfil tiene datos internos** (IDs de listas, dominios, nombres de equipos), guárdalo fuera de
-este repo, por ejemplo en un repo privado de tu equipo, y apúntalo con una ruta. Este repo solo trae
-`example/`, con datos inventados.
+**Tu perfil no se sube a este repo**: git ignora todo `profiles/` salvo la plantilla y este README. Si lo
+quieres compartir con tu equipo (lleva IDs de listas, dominios, nombres), guárdalo en un repo privado
+vuestro y apúntalo con una ruta.
 
 ## Crear el tuyo
 
-1. Copia `profiles/example/` a donde quieras guardarlo.
-2. Cambia herramientas, reglas, equipos y entornos por los de tu equipo.
-3. Pon `profile: <ruta>` en tu config personal y `[perfil_qa] = <ruta>/profile.yaml` en `~/.claude/CLAUDE.md`
-   (o vuelve a ejecutar `npm run setup`), y arranca QAdash.
+1. `npm run setup` (o el primer arranque de QAdash) crea `profiles/mi-equipo/profile.yaml` a partir de
+   `profiles/plantilla/`, con todo vacío.
+2. Rellénalo en QAdash › **Ajustes**: herramientas, reglas de QA, equipos, entornos, producto y personas.
+3. Comprueba que `~/.claude/CLAUDE.md` tiene `[perfil_qa] = <ruta>/profile.yaml` (el setup te lo ofrece), para
+   que las skills lo lean.
 
 **Desde QAdash.** La sección **Ajustes** edita el perfil que estés usando: formularios para lo más
 habitual y «Avanzado» para el YAML entero. Guarda solo lo que cambias y conserva los comentarios.
@@ -53,9 +58,9 @@ Nombre que sale en el dashboard e idioma en que trabaja el equipo (`es`, `en`…
 
 ```yaml
 product:
-  name: Acme Shop
-  noun: tienda                          # lo que crea un usuario («crear una tienda»)
-  repo: { github: acme/shop, defaultBranch: main, apps: { web: Web, admin: Admin } }
+  name: "[producto]"
+  noun: "[proyecto]"                    # lo que crea un usuario («crear un [proyecto]»)
+  repo: { github: "[organizacion]/[repo]", defaultBranch: main, apps: { web: Web, admin: Admin } }
   primaryDevice: desktop                # desktop o mobile: qué emular por defecto
   playbooks:                            # notas del producto para skills concretas
     qaAuto: playbook-qa-auto.md         #   (rutas relativas a la carpeta del perfil)
@@ -69,9 +74,9 @@ reglas de ramas y PR, comandos de CI…). Las skills que tienen playbook lo leen
 
 ```yaml
 people:
-  me: { name: Alex QA, github: alex-qa, slack: U00000001, team: Checkout }   # quien usa las skills
+  me: { name: "[tu_nombre]", github: "[tu_usuario_github]", slack: "[tu_id_slack]", team: "[tu_equipo]" }   # quien usa las skills
   team:
-    - { name: Sam Dev, alias: Sam, github: sam-dev, slack: U00000002 }
+    - { name: "[compañero]", alias: "[alias]", github: "[usuario_github]", slack: "[id_slack]" }
 ```
 
 `me` firma los informes, se asigna las tareas y nunca es revisora de sus PR; `team` sirve para elegir
@@ -84,15 +89,15 @@ tools:
   tracker:                              # gestor de tareas
     adapter: clickup
     mcp: clickup
-    workspaceId: "1000000"
-    spaceId: "2000000"                  # el Space donde están las carpetas de los equipos
-    devProject: Desarrollo              # cómo se llaman las tareas de desarrollo
-    taskUrl: "https://app.clickup.com/t/1000000/{id}"
+    workspaceId: "[workspace_id]"
+    spaceId: "[space_id]"                  # el Space donde están las carpetas de los equipos
+    devProject: "[proyecto_desarrollo]" # cómo se llaman las tareas de desarrollo
+    taskUrl: "https://app.clickup.com/t/[workspace_id]/{id}"
   testcases:                            # gestor de casos
     adapter: testrail
     mcp: testrail
-    url: https://acme.testrail.io
-    defaultProject: { id: 1, name: QA }
+    url: "https://[empresa].testrail.io"
+    defaultProject: { id: 1, name: "[proyecto_qa]" }
     bddTemplateId: 5
     priorities: { critical: 4, high: 3, medium: 2, low: 1 }
     fields:                             # system_name de tus campos custom
@@ -102,7 +107,7 @@ tools:
       role: { field: custom_role, default: ALL, options: { "1": { ALL: 1, EDU: 2 } } }
       labels: { field: custom_labels, projects: [2, 3] }
   design:    { adapter: figma, mcp: figma }
-  chat:      { adapter: slack, mcp: slack, workspaceDomain: acme.slack.com }
+  chat:      { adapter: slack, mcp: slack, workspaceDomain: "[empresa].slack.com" }
   table:     { adapter: airtable, tokenEnv: AIRTABLE_PAT }
   browser:   { mcp: playwright }
   performance: { mcp: chrome-devtools }
@@ -121,7 +126,8 @@ GitHub Issues llegarán en la siguiente fase.
 qa:
   readyForQa: { tags: [qa-needed], statuses: [ready for qa] }   # cuándo una tarea está lista para QA
   finished:   { tags: [qa-done], statuses: [done, closed] }     # cuándo deja de estar pendiente
-  taskId: "ACME-\\d+"                                            # cómo reconocer un ID de tarea
+  taskId: "[PREFIJO]-\\d+"                                       # cómo reconocer un ID de tarea
+  taskIdExample: "[PREFIJO]-123"
   qaTask:                                                        # la tarea de QA de cada desarrollo
     list: { id: "901…", name: QA Backlog }
     title: "QA: {equipo} - {resumen}"
@@ -143,16 +149,16 @@ usan `taskId` y `taskIdExample`, `qaTask` (`create-task-qa`, `ready-for-qa`), `b
 
 ```yaml
 teams:
-  - name: Checkout
-    folders: [Equipo Checkout]          # carpetas del gestor de tareas que son de este equipo
-    areas: [carrito, pago]              # zonas de la app, para deducir el equipo sin tarea
-    tracker: { list: { id: "901…", name: Checkout } }   # dónde van sus bugs sueltos
-    tags: [checkout]                    # etiquetas extra de sus bugs
+  - name: "[equipo]"
+    folders: ["[carpeta del equipo]"]          # carpetas del gestor de tareas que son de este equipo
+    areas: ["[zona de la app]"]              # zonas de la app, para deducir el equipo sin tarea
+    tracker: { list: { id: "901…", name: "[lista del equipo]" } }   # dónde van sus bugs sueltos
+    tags: ["[etiqueta del equipo]"]                    # etiquetas extra de sus bugs
     testcases: { lt: 12 }               # su opción en el campo de equipo del gestor de casos
-    aliases: [Pagos]                    # otros nombres del mismo equipo
+    aliases: ["[otro nombre]"]                    # otros nombres del mismo equipo
     newTask:                            # /new-task, para el equipo de people.me.team
-      ownerField: { id: "…", value: "…", label: Checkout }   # campo custom «Owner», si lo hay
-      featureFlag: { prefix: FEAT_CHECKOUT_, doc: "Doc de feature flags", examples: [FEAT_CHECKOUT_SAVED_CARDS] }
+      ownerField: { id: "…", value: "…", label: "[equipo]" }   # campo custom «Owner», si lo hay
+      featureFlag: { prefix: "FEAT_[EQUIPO]_", doc: "Doc de feature flags", examples: ["FEAT_[EQUIPO]_[QUE_HACE]"] }
 ```
 
 Tareas y Estadísticas sacan el equipo de cada tarea de la carpeta de su lista (`folders`). Si una carpeta
@@ -163,15 +169,15 @@ deducir el equipo, `tracker.list` para dónde crear y `testcases.lt` al importar
 
 ```yaml
 environments:
-  production: [app.acme.com]
-  productionUrl: https://app.acme.com   # «producción», «en prod» en un mensaje
-  staging: staging.acme.com
-  preview: "pr-*.preview.acme.com"      # entornos por PR
-  previewUrl: "https://pr-<n>.preview.acme.com"
+  production: ["app.[dominio]"]
+  productionUrl: "https://app.[dominio]"   # «producción», «en prod» en un mensaje
+  staging: "staging.[dominio]"
+  preview: "pr-*.preview.[dominio]"      # entornos por PR
+  previewUrl: "https://pr-<n>.preview.[dominio]"
   previewIndex:                         # opcional: dónde se listan y despliegan los entornos por PR
     name: Previews
-    url: https://previews.acme.com
-    deployUrl: "https://previews.acme.com/deploy?branch=<rama>&pr=<n>"
+    url: "https://previews.[dominio]"
+    deployUrl: "https://previews.[dominio]/deploy?branch=<rama>&pr=<n>"
   credentialsEnv: { email: QA_EMAIL, password: QA_PASSWORD }   # variables con la cuenta de prueba
 ```
 
@@ -203,7 +209,7 @@ configurarla.
 release:                                # /clickup-release-doc-qa y /clickup-report-qa
   doc: { id: "…", name: QA Releases, yearPage: { "2026": "…" }, template: "…" }
   pageUrl: "https://app.clickup.com/<ws>/v/dc/<doc>/<page_id>"
-  notify: { channel: "#qa", channelId: "C…", people: [me, Sam Dev] }
+  notify: { channel: "#qa", channelId: "C…", people: [me, "[compañero]"] }
   dashboardUrl: "https://…"
   reportDir: qa-release-reports
 support:                                # /dev-support: del canal de soporte a una tabla

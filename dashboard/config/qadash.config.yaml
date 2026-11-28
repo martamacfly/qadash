@@ -6,8 +6,9 @@
 #  Cualquier clave de aquí pisa la del perfil.
 # ─────────────────────────────────────────────────────────────────────────────
 
-# Perfil de equipo: un nombre de ../profiles (p. ej. example) o la ruta a tu carpeta de perfil.
-profile: example
+# Perfil de equipo: un nombre de ../profiles o la ruta a tu carpeta de perfil. Si el nombre no existe,
+# QAdash lo crea vacío a partir de profiles/plantilla y lo rellenas en Ajustes.
+profile: mi-equipo
 
 server:
   port: 4000

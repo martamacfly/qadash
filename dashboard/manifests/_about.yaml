@@ -59,13 +59,13 @@ new-task: >-
 
 # ── Informes ──
 clickup-sprint-qa: >-
-  Al empezar sprint, cambia la etiqueta Pokémon de las tareas activas de QA y actualiza
+  Al empezar sprint, cambia la etiqueta de sprint de las tareas activas de QA y actualiza
   el filtro del board.
 clickup-report-qa: >-
   Genera el informe visual del release: tickets cerrados y abiertos, dev-support y bugs
   en backlog.
 clickup-release-doc-qa: >-
-  Rellena la página del release en el Doc «QA Releases», cierra las tareas terminadas
+  Rellena la página del release en el Doc de releases del equipo, cierra las tareas terminadas
   y avisa al equipo.
 dev-support: >-
   Recoge los reportes nuevos del canal de dev-support en Slack y los registra en Airtable;

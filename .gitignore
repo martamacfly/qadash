@@ -22,3 +22,8 @@ qa-users.json
 # Python
 __pycache__/
 *.pyc
+
+# Perfiles de equipo: los tuyos no se suben. Solo la plantilla vacía y el README.
+profiles/*
+!profiles/README.md
+!profiles/plantilla/

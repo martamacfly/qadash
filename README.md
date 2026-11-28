@@ -34,7 +34,7 @@ Solo escucha en `127.0.0.1`: cada persona lo arranca en su ordenador con su prop
 | Carpeta | Qué es |
 |---|---|
 | [`dashboard/`](dashboard/) | El dashboard: servidor Node (`server.mjs`), interfaz (`public/`), config personal de ejemplo y un formulario por skill (`manifests/`). Su [README](dashboard/README.md) explica cada sección. |
-| [`profiles/`](profiles/) | Perfiles de equipo. Trae `example/`, con datos inventados. Su [README](profiles/README.md) explica el formato. |
+| [`profiles/`](profiles/) | Perfiles de equipo. Trae solo `plantilla/`, vacía: tu perfil nace de ella y no se sube al repo. Su [README](profiles/README.md) explica el formato. |
 | [`skills/`](skills/) | Las skills de QA. Su [README](skills/README.md) tiene la ficha de cada una. |
 | [`agents/`](agents/) | `qa-revisor`, el agente sin contexto que usan varias skills para revisar. |
 | [`evals/`](evals/) | La evaluación de activación de skills (la usa `/qa-evals`). |
@@ -67,8 +67,9 @@ npm run setup
 
 `npm run setup` te pregunta (con valores propuestos; Enter para aceptarlos) y:
 
-1. Crea tu config personal, `dashboard/config/qadash.config.local.yaml`, con tus rutas y el **perfil de
-   equipo** que elijas. Ese fichero no se sube al repo.
+1. Crea tu config personal, `dashboard/config/qadash.config.local.yaml`, con tus rutas, y tu **perfil de
+   equipo** vacío en `profiles/mi-equipo/` (a partir de `profiles/plantilla/`). Ninguno de los dos se sube
+   al repo.
 2. Enlaza en `~/.claude/skills` las skills del repo que te falten, y también el agente `qa-revisor`
    (`~/.claude/agents`), la evaluación de activación (`~/.claude/evals`) y los perfiles de dispositivo (en
    tu carpeta de features). Son enlaces, no copias: con `git pull` se actualizan solos.
@@ -86,30 +87,35 @@ No sobrescribe nada sin preguntarte.
 | Carpeta donde arranca Claude | El repo de tu producto: de ahí salen su `CLAUDE.md`, memoria y MCP del proyecto. |
 | Carpeta de features (`featuretest`) | Donde viven los `.feature`, los `execution-logs` de `qa-auto` y los perfiles de dispositivo. |
 | Carpeta de informes | La que contiene `dogfood-reports`, `accessibility-reports`, `performancetest`… |
-| Perfil de equipo | `example` para probar, o la ruta a la carpeta de tu perfil. |
+| Perfil de equipo | Un nombre (`mi-equipo` por defecto: se crea vacío) o la ruta a la carpeta de un perfil que ya tengas. |
 
 Si alguna carpeta todavía no existe, puedes aceptarla igualmente: las skills la crean al guardar.
 
 ## Configurar tu equipo
 
-Copia [`profiles/example/`](profiles/example/profile.yaml) a una carpeta tuya y apúntalo desde tu config personal y desde `CLAUDE.md`:
+QAdash empieza **sin ninguna configuración**: ni empresa, ni herramientas, ni equipos. Tras instalarlo:
 
-```yaml
-# dashboard/config/qadash.config.local.yaml
-profile: ~/qa/perfil-mi-equipo
-```
+1. Arranca QAdash y entra en **Ajustes** (la rueda dentada de la barra de iconos).
+2. Rellena, pestaña a pestaña, lo de tu equipo:
+   - **Herramientas**: qué gestor de tareas, gestor de casos, diseño y chat usáis, con el nombre de su MCP.
+     Arriba ves qué MCP tiene tu Claude Code y si responden.
+   - **Reglas de QA**: con qué etiquetas y estados marcáis lo que está listo para QA, y cómo son vuestras
+     tareas de QA y vuestros bugs.
+   - **Equipos**: cada equipo con sus carpetas, su lista y su opción en el gestor de casos.
+   - **Entornos**, **Producto y personas** y **Sprints y estadísticas**.
+   - **Avanzado**: el YAML entero, para lo que no tiene formulario (release, soporte, menú de skills…).
+3. Pulsa **Guardar**. QAdash lo usa al momento, y las skills en su siguiente ejecución.
+
+Todo se guarda en `profiles/mi-equipo/profile.yaml`, que git ignora. Las skills lo encuentran con esta
+línea de `~/.claude/CLAUDE.md` (el setup te la ofrece):
 
 ```text
-# ~/.claude/CLAUDE.md
-[perfil_qa] = /Users/tu-usuario/qa/perfil-mi-equipo/profile.yaml
+[perfil_qa] = [ruta_local]/qadash/profiles/mi-equipo/profile.yaml
 ```
 
-Si el perfil lleva datos internos de tu empresa (IDs de listas, dominios, nombres de equipos),
-guárdalo fuera de este repo, por ejemplo en un repo privado de tu equipo. El formato completo está en
+Si quieres compartir el perfil con tu equipo, guárdalo en un repo privado vuestro y apúntalo con
+`profile: [ruta_al_perfil]` en tu config personal. El formato completo, con ejemplos, está en
 [`profiles/README.md`](profiles/README.md).
-
-Después, cambia herramientas, etiquetas, estados, equipos y entornos desde **Ajustes** en QAdash, o
-editando el YAML.
 
 ## Uso
 

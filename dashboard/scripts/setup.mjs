@@ -97,9 +97,20 @@ async function writeConfig() {
   );
   const featuresDir = await askPath('Carpeta de .feature e informes (featuretest)', firstExisting('~/Documents/featuretest', '~/featuretest'));
   const reportsRoot = await askPath('Carpeta donde están tus informes (dogfood-reports, accessibility-reports…)', tilde(path.dirname(expand(featuresDir))));
-  const profiles = fs.existsSync(PROFILES_DIR) ? fs.readdirSync(PROFILES_DIR).filter((d) => fs.existsSync(path.join(PROFILES_DIR, d, 'profile.yaml'))) : [];
-  console.log(`  Perfil de equipo: uno de profiles/ (${profiles.join(', ') || 'ninguno'}) o la ruta a la carpeta de tu perfil.`);
-  const profile = await ask('Perfil de equipo', profiles.includes('example') ? 'example' : profiles[0]);
+  // El perfil empieza vacío: se crea en profiles/<nombre>/ a partir de la plantilla y se rellena en Ajustes.
+  const profiles = fs.existsSync(PROFILES_DIR)
+    ? fs.readdirSync(PROFILES_DIR).filter((d) => d !== 'plantilla' && fs.existsSync(path.join(PROFILES_DIR, d, 'profile.yaml')))
+    : [];
+  console.log('  Perfil de equipo: un nombre (se crea vacío en profiles/ y lo rellenas en QAdash › Ajustes)');
+  console.log(`  o la ruta a la carpeta de un perfil que ya tengas.${profiles.length ? ` Ya hay: ${profiles.join(', ')}.` : ''}`);
+  const profile = await ask('Perfil de equipo', profiles[0] ?? 'mi-equipo');
+  const template = path.join(PROFILES_DIR, 'plantilla', 'profile.yaml');
+  const named = path.join(PROFILES_DIR, profile, 'profile.yaml');
+  if (!/[\\/]/.test(profile) && !fs.existsSync(named) && fs.existsSync(template)) {
+    fs.mkdirSync(path.dirname(named), { recursive: true });
+    fs.copyFileSync(template, named);
+    console.log(`  ✓ Perfil vacío creado en profiles/${profile}/ (no se sube a git).`);
+  }
   const terminal = IS_WIN ? 'Terminal' : await ask('Terminal para el botón «Publicar en claude.ai» (Terminal, Warp, iTerm…)', fs.existsSync('/Applications/Warp.app') ? 'Warp' : 'Terminal');
 
   let text = fs.readFileSync(EXAMPLE, 'utf8');
