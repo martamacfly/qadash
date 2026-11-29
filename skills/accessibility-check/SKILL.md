@@ -61,7 +61,7 @@ Se trabaja con entornos dinámicos por PR: no hay URLs fijas de staging, así qu
 
 1. URL explícita en el mensaje actual
 2. URL en el contexto reciente de la conversación
-3. **«producción», «prod» o «en pro»** en el mensaje → `perfil.environments.productionUrl` (excepción acordada con la usuaria, igual que en `qa-exploratorio`).
+3. **«producción», «prod» o «en pro»** en el mensaje → `perfil.environments.productionUrl` (igual que en `qa-exploratorio`).
 4. Campo 💽 **ED de la tarea QA** asociada (si se menciona una tarea de ClickUp: su linked task en `perfil.qa.qaTask.list`), o el ED del cuerpo/comentarios de la PR (`gh pr view <n> --repo <perfil.product.repo.github> --json body,comments`). Si el campo ED dice "Producción", usa `perfil.environments.productionUrl`.
 5. Si no hay nada → pregunta: "¿Cuál es la URL del entorno donde audito?"
 

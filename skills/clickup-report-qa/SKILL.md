@@ -103,8 +103,8 @@ Si Chrome no está disponible o el dashboard no carga, usa los cálculos por API
 
 #### Cómo calcular Bugs Prod.
 
-Replica los filtros del widget qa_production, que la usuaria compartió el 07/10/2026:
-`(Etiquetas = qa-production Y Ubicación = Sprint N) O (Etiquetas = qa-production Y Fecha de creación > <inicio del sprint − 3 días>)`. En el Sprint 20 (28/09) la fecha era el 25/09/2026. El widget oculta las cerradas; para la barra, las cerradas son las que cumplen el mismo filtro con estado done/closed.
+Replica los filtros del widget qa_production del dashboard del equipo:
+`(Etiquetas = qa-production Y Ubicación = Sprint N) O (Etiquetas = qa-production Y Fecha de creación > <inicio del sprint − 3 días>)`. El widget oculta las cerradas; para la barra, las cerradas son las que cumplen el mismo filtro con estado done/closed.
 
 1. **Candidatas abiertas:** `clickup_filter_tasks` con `tags:["qa-production"]`, `statuses:[los estados abiertos de la sección 4]` y sin espacio.
 2. **Candidatas cerradas:** `clickup_filter_tasks` con `tags:["qa-production"]`, `statuses:["done","Closed","closed"]`, `include_closed:true` y `order_by:"updated"`. Quédate con las actualizadas desde la fecha de corte; las anteriores no pueden haberse cerrado dentro del sprint.

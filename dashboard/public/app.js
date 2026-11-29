@@ -885,6 +885,7 @@ function renderHome() {
         h('li', {}, h('strong', {}, 'Solo local. '), 'Escucha en 127.0.0.1.'),
         h('li', {}, h('strong', {}, 'Arranca en: '), h('code', {}, state.workdir ?? '—')))),
 
+    h('footer', { class: 'home-sign' }, 'Un proyecto de ', h('strong', {}, 'Piconera Tech')),
   ));
 }
 
@@ -968,11 +969,11 @@ function renderStatsPage() {
     : [
       h('section', { class: 'stats three', 'aria-label': 'Resumen' },
         tags.map((t, i) => tile(sum(t), tagLabel(t), `${openSum(t)} siguen abiertos`, tones[i])),
-        tile(sum('qaDone'), 'Tareas de QA hechas', 'cerradas en QA Backlog', tones[2])),
+        tile(sum('qaDone'), 'Tareas de QA hechas', 'cerradas en la lista de QA', tones[2])),
       sel ? null : h('section', { class: 'block' }, h('div', { class: 'section-label' }, 'Por sprint'), sprintTable),
       h('section', { class: 'block' }, h('div', { class: 'section-label' }, sel ? `Por equipo · sprint ${sel.n}` : 'Por equipo'), teamTable),
       lists,
-      h('p', { class: 'muted st-note' }, `Bugs: tareas con la etiqueta ${tags.join(' o ')} creadas en cada sprint (una con las dos cuenta como ${tags.at(-1)}); el sprint se sabe por su número PD. Tareas de QA: las de QA Backlog cerradas en el sprint, sin subtareas ni bugs. Sprints de «${'Carpeta Sprints'}» en ClickUp.`)];
+      h('p', { class: 'muted st-note' }, `Bugs: tareas con la etiqueta ${tags.join(' o ')} creadas en cada sprint (una con las dos cuenta como ${tags.at(-1)}); el sprint se sabe por el número de su ID. Tareas de QA: las de la lista de tareas de QA del perfil cerradas en el sprint, sin subtareas ni bugs. Sprints: las listas de la carpeta de sprints del perfil.`)];
 
   $('#main').replaceChildren(h('div', { class: 'page qa-stats' },
     sectionHead('Estadísticas', sel ? `Sprint ${sel.n}${sel.pokemon ? ` · ${sel.pokemon}` : ''}` : `QA en los últimos ${sprints.length || ''} sprints`,

@@ -803,3 +803,7 @@ details.about[open] > summary { margin-bottom: 10px; }
 .cfg-target { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cfg-raw { width: 100%; max-width: 980px; min-height: 480px; }
 .cfg-actions { position: sticky; bottom: 0; background: var(--bg); padding: 14px 0; border-top: 1px solid var(--border); margin-top: 8px; }
+
+/* Firma de la portada */
+.home-sign { margin: 40px 0 8px; text-align: center; font: 500 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.home-sign strong { color: var(--accent); font-weight: 600; }

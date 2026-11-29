@@ -90,7 +90,7 @@ Se trabaja con entornos dinámicos por PR: no hay URLs fijas de staging, así qu
 
 1. URL explícita en el mensaje actual
 2. URL en el contexto reciente de la conversación
-3. **«producción», «prod» o «en pro»** en el mensaje → `perfil.environments.productionUrl` (excepción acordada con la usuaria: casi todos los exploratorios son en producción). «staging» u otras palabras no valen.
+3. **«producción», «prod» o «en pro»** en el mensaje → `perfil.environments.productionUrl` (casi todos los exploratorios son en producción). «staging» u otras palabras no valen.
 4. Campo 💽 **ED de la tarea QA** asociada (si se menciona una tarea de ClickUp: su linked task en `perfil.qa.qaTask.list`), o el ED del cuerpo/comentarios de la PR (`gh pr view <n> --repo <perfil.product.repo.github> --json body,comments`).
 5. Si no hay nada → pregunta: "¿Cuál es la URL del entorno que exploro?"
 

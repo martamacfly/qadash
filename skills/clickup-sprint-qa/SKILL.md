@@ -32,7 +32,7 @@ Con `number`, la etiqueta es `sprint-<N>`. Con `none`, no hay etiqueta de sprint
 | Sprints | carpeta `perfil.sprints.folderName`; listas como `perfil.sprints.name`, de `perfil.sprints.lengthDays` días y empiezan en `perfil.sprints.startsOn` |
 | Etiqueta de sprint | `perfil.sprints.label` (ver «Perfil de equipo») |
 | Activa | cualquier estado salvo `done` y `Closed` (incluye backlog, analysis and alternatives, solution validation, to-do, blocked, in progress, review, qa review, ready for deployment) |
-| Subtareas | **nunca se tocan** (decisión de la usuaria del 13/10/2026). Son sobre todo bugs reportados en backlog y, si llevaran la etiqueta del release, `/clickup-report-qa` las contaría como New Features |
+| Subtareas | **nunca se tocan** (decisión del equipo). Son sobre todo bugs reportados en backlog y, si llevaran la etiqueta del release, `/clickup-report-qa` las contaría como New Features |
 
 ## Flujo
 

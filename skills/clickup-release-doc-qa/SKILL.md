@@ -63,7 +63,7 @@ El conector no puede duplicar páginas, y una página creada con él sale sin po
 3. La copia aparece al final de la carpeta del año, como `2.X.X (ZZZZZ) Sprint XX: XX/XX/26 - XX/XX/2026 (copy)`, y conserva la portada. Ponle el título con `clickup_update_document_page`, pasando **solo** `name`, sin `content`.
 4. Comprueba con `clickup_list_document_pages` que cuelga de la carpeta del año y toma su `page_id`. Si ha quedado en otro sitio, díselo al QA y no sigas hasta que esté donde toca.
 
-> Validado el 20/11/2026 con la 2.4.9 (tauros). Si la release es la primera de un año y la carpeta de ese año no existe, para y pregunta.
+> Si la release es la primera de un año y la carpeta de ese año no existe, para y pregunta.
 >
 > **Desde QAdash (sesión del SDK)** no hay navegador integrado ni Claude in Chrome. El MCP chrome-devtools está configurado con `--browserUrl http://127.0.0.1:9222`, que falla con 404 cuando Chrome tiene activada la depuración remota desde `chrome://inspect` (solo expone el websocket). En ese caso se usa CDP directamente: el websocket está en `~/Library/Application Support/Google/Chrome/DevToolsActivePort` (puerto en la 1.ª línea, ruta en la 2.ª), y con el `WebSocket` nativo de Node 22 basta con `Target.createTarget`, `Target.attachToTarget` (flatten), `Runtime.evaluate` y `Input.dispatchKeyEvent` para Backspace. **No uses `await`/`setTimeout` dentro de `Runtime.evaluate`**: si la pestaña queda en segundo plano, la promesa no se resuelve y el script se cuelga. Pon el cursor con JS síncrono y en otra llamada pulsa la tecla.
 

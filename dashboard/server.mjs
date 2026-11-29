@@ -1545,7 +1545,7 @@ async function fetchQaStats() {
   // Un inicio sin PD (día sin tareas) se deja como el siguiente conocido.
   for (let i = sprints.length - 1; i >= 0; i--) if (sprints[i].firstPd == null) sprints[i].firstPd = sprints[i + 1]?.firstPd ?? null;
   const minPd = sprints[0].firstPd;
-  if (!minPd) throw new Error('No he podido situar el primer PD de los sprints.');
+  if (!minPd) throw new Error('No he podido situar la primera tarea de cada sprint (¿están bien la carpeta de sprints y la lista de QA en Ajustes?).');
 
   const qaDone = [];
   for (const r of r2.results.filter((x) => x.name.endsWith('filter_tasks'))) {
