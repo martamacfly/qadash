@@ -2,8 +2,6 @@
   <img src="docs/banner.jpg" alt="QAdash: tus skills de QA, sin terminal" width="100%">
 </p>
 
-<p align="center"><sub>Un proyecto de <strong>Piconera Tech</strong></sub></p>
-
 # QAdash
 
 Dashboard local para lanzar skills de QA de [Claude Code](https://claude.com/claude-code) desde el
@@ -219,6 +217,4 @@ el perfil.
 
 ## Licencia
 
-[MIT](LICENSE) · © 2026 Piconera Tech
-
-<p align="center"><sub>Hecho con cariño por <strong>Piconera Tech</strong></sub></p>
+[MIT](LICENSE)
