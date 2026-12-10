@@ -885,7 +885,6 @@ function renderHome() {
         h('li', {}, h('strong', {}, 'Solo local. '), 'Escucha en 127.0.0.1.'),
         h('li', {}, h('strong', {}, 'Arranca en: '), h('code', {}, state.workdir ?? '—')))),
 
-    h('footer', { class: 'home-sign' }, 'Un proyecto de ', h('strong', {}, 'Piconera Tech')),
   ));
 }
 
